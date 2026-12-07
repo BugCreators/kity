@@ -12,7 +12,7 @@ import Shape from '../graphic/shape.js';
  * @base Animator
  * @description 提供支持目标旋转的动画器
  */
-var RotateAnimator = createClass('RotateAnimator', {
+const RotateAnimator = createClass('RotateAnimator', {
   base: Animator,
 
   /**
@@ -23,12 +23,12 @@ var RotateAnimator = createClass('RotateAnimator', {
    *
    * @param  {Number} deg 要旋转的角度
    */
-  constructor: function (deg) {
+  constructor(deg) {
     this.callBase({
       beginValue: 0,
       finishValue: deg,
-      setter: function (target, value, timeline) {
-        var delta = timeline.getDelta();
+      setter(target, value, timeline) {
+        const delta = timeline.getDelta();
         target.rotate(delta);
       },
     });
@@ -49,7 +49,7 @@ extendClass(Shape, {
    * @param {String|Function}   easing   动画播放使用的缓动函数，如 'ease'、'linear'、'swing'
    * @param {Function}          callback 播放结束之后的回调函数
    */
-  fxRotate: function (deg, duration, easing, delay, callback) {
+  fxRotate(deg, duration, easing, delay, callback) {
     return this.animate(new RotateAnimator(deg), duration, easing, delay, callback);
   },
 });

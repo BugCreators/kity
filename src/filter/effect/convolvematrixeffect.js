@@ -5,10 +5,10 @@ import { createClass } from '../../core/class.js';
  * 像素级别的矩阵卷积运算效果封装
  */
 
-var ConvolveMatrixEffect = createClass('ConvolveMatrixEffect', {
+const ConvolveMatrixEffect = createClass('ConvolveMatrixEffect', {
   base: Effect,
 
-  constructor: function (edgeMode, input) {
+  constructor(edgeMode, input) {
     this.callBase(Effect.NAME_CONVOLVE_MATRIX);
 
     this.set('edgeMode', Utils.getValue(edgeMode, ConvolveMatrixEffect.MODE_DUPLICATE));

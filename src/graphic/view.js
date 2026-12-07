@@ -8,7 +8,7 @@ export default createClass('View', {
 
   base: Shape,
 
-  constructor: function () {
+  constructor() {
     this.callBase('view');
   },
 });

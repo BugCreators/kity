@@ -1,8 +1,8 @@
 import kity from '../../index.js';
 import Coordinate from './coordinate.js';
 
-var paper = new kity.Paper(document.body).pipe(function () {
-  var width = 500,
+const paper = new kity.Paper(document.body).pipe(function () {
+  const width = 500,
     height = 300;
   this.setWidth(500).setHeight(300);
   this.setViewBox(-80.5, -80.5, width, height);
@@ -12,7 +12,7 @@ var paper = new kity.Paper(document.body).pipe(function () {
   });
 });
 
-var rect = new Coordinate('red', [-2, 10], [-2, 10]).pipe(function () {
+const rect = new Coordinate('red', [-2, 10], [-2, 10]).pipe(function () {
   this.addShape(new kity.Rect(30, 30, 0, 0).fill('rgba(255, 0, 0, 0.5)').stroke('red'));
 });
 

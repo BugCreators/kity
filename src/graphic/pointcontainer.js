@@ -7,47 +7,47 @@ import Container from './container.js';
 export default createClass('PointContainer', {
   base: Container,
 
-  constructor: function () {
+  constructor() {
     this.callBase();
   },
 
-  addPoint: function (_point, _pos) {
-    return this.addItem.apply(this, arguments);
+  addPoint(...args) {
+    return this.addItem(...args);
   },
 
-  prependPoint: function () {
-    return this.prependItem.apply(this, arguments);
+  prependPoint(...args) {
+    return this.prependItem(...args);
   },
 
-  appendPoint: function () {
-    return this.appendItem.apply(this, arguments);
+  appendPoint(...args) {
+    return this.appendItem(...args);
   },
 
-  removePoint: function (_pos) {
-    return this.removeItem.apply(this, arguments);
+  removePoint(...args) {
+    return this.removeItem(...args);
   },
 
-  addPoints: function () {
-    return this.addItems.apply(this, arguments);
+  addPoints(...args) {
+    return this.addItems(...args);
   },
 
-  setPoints: function () {
-    return this.setItems.apply(this, arguments);
+  setPoints(...args) {
+    return this.setItems(...args);
   },
 
-  getPoint: function () {
-    return this.getItem.apply(this, arguments);
+  getPoint(...args) {
+    return this.getItem(...args);
   },
 
-  getPoints: function () {
-    return this.getItems.apply(this, arguments);
+  getPoints(...args) {
+    return this.getItems(...args);
   },
 
-  getFirstPoint: function () {
-    return this.getFirstItem.apply(this, arguments);
+  getFirstPoint(...args) {
+    return this.getFirstItem(...args);
   },
 
-  getLastPoint: function () {
-    return this.getLastItem.apply(this, arguments);
+  getLastPoint(...args) {
+    return this.getLastItem(...args);
   },
 });

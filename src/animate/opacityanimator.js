@@ -13,7 +13,7 @@ import Shape from '../graphic/shape.js';
  * @base kity.Animator
  * @description 透明度动画器，让图形动画过度到指定的透明度
  */
-var OpacityAnimator = createClass('OpacityAnimator', {
+const OpacityAnimator = createClass('OpacityAnimator', {
   base: Animator,
 
   /**
@@ -23,13 +23,13 @@ var OpacityAnimator = createClass('OpacityAnimator', {
    *
    * @param  {Number} opacity 目标透明度，取值范围 0 - 1
    */
-  constructor: function (opacity) {
+  constructor(opacity) {
     this.callBase({
-      beginValue: function (target) {
+      beginValue(target) {
         return target.getOpacity();
       },
       finishValue: opacity,
-      setter: function (target, value) {
+      setter(target, value) {
         target.setOpacity(value);
       },
     });
@@ -51,7 +51,7 @@ extendClass(Shape, {
    * @param {String|Function}   easing   动画播放使用的缓动函数，如 'ease'、'linear'、'swing'
    * @param {Function}          callback 播放结束之后的回调函数
    */
-  fxOpacity: function (opacity, duration, easing, delay, callback) {
+  fxOpacity(opacity, duration, easing, delay, callback) {
     return this.animate(new OpacityAnimator(opacity), duration, easing, delay, callback);
   },
 
@@ -69,8 +69,8 @@ extendClass(Shape, {
    * @param {String|Function}   easing   动画播放使用的缓动函数，如 'ease'、'linear'、'swing'
    * @param {Function}          callback 播放结束之后的回调函数
    */
-  fadeTo: function () {
-    return this.fxOpacity.apply(this, arguments);
+  fadeTo(...args) {
+    return this.fxOpacity(...args);
   },
 
   /**
@@ -86,8 +86,8 @@ extendClass(Shape, {
    * @param {String|Function}   easing   动画播放使用的缓动函数，如 'ease'、'linear'、'swing'
    * @param {Function}          callback 播放结束之后的回调函数
    */
-  fadeIn: function () {
-    return this.fxOpacity.apply(this, [1].concat([].slice.call(arguments)));
+  fadeIn(...args) {
+    return this.fxOpacity(1, ...args);
   },
 
   /**
@@ -103,8 +103,8 @@ extendClass(Shape, {
    * @param {String|Function}   easing   动画播放使用的缓动函数，如 'ease'、'linear'、'swing'
    * @param {Function}          callback 播放结束之后的回调函数
    */
-  fadeOut: function () {
-    return this.fxOpacity.apply(this, [0].concat([].slice.call(arguments)));
+  fadeOut(...args) {
+    return this.fxOpacity(0, ...args);
   },
 });
 

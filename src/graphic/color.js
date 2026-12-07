@@ -7,7 +7,7 @@ import { createClass } from '../core/class.js';
  * 提供颜色支持
  */
 
-var ColorUtils = {},
+const ColorUtils = {},
   Color = createClass('Color', {
     /**
      * @constructor
@@ -27,8 +27,8 @@ var ColorUtils = {},
      *     RGB 表示：如 'RGB(200, 200, 0)', 'RGBA(200, 200, 200, .5)'
      *     HSL 表示：如 'HSL(100, 60%, 80%)', 'HSLA(100, 60%, 80%, .5)'
      */
-    constructor: function () {
-      var colorValue = null;
+    constructor() {
+      let colorValue = null;
 
       //parse构造
       if (typeof arguments[0] === 'string') {
@@ -83,7 +83,7 @@ var ColorUtils = {},
      *     r、g、b 值和 h、s、l 值会联动修改
      * @param {number} value 要设置的值
      */
-    set: function (name, value) {
+    set(name, value) {
       //设置的值非法
       if (!Color._MAX_VALUE[name]) {
         throw new Error('Color set(): Illegal parameter');
@@ -117,7 +117,7 @@ var ColorUtils = {},
      * @param  {string} name  要增加的通道的名称，具体含义请查看 set 方法
      * @param  {number} value 增量值
      */
-    inc: function (name, value) {
+    inc(name, value) {
       value = this.get(name) + value;
 
       if (name == 'h') {
@@ -141,7 +141,7 @@ var ColorUtils = {},
      * @param  {string} name  要减少值的通道的名称，具体含义请查看 set 方法
      * @param  {number} value 减量值
      */
-    dec: function (name, value) {
+    dec(name, value) {
       return this.inc(name, -value);
     },
 
@@ -153,7 +153,7 @@ var ColorUtils = {},
      *
      * @grammar clone() => {kity.Color}
      */
-    clone: function () {
+    clone() {
       return new Color(this.toRGBA());
     },
 
@@ -165,7 +165,7 @@ var ColorUtils = {},
      *
      * @grammar get() => {number}
      */
-    get: function (name) {
+    get(name) {
       if (!Color._MAX_VALUE[name]) {
         return null;
       }
@@ -173,7 +173,7 @@ var ColorUtils = {},
       return this._color[name];
     },
 
-    getValues: function () {
+    getValues() {
       return Utils.clone(this._color);
     },
 
@@ -194,7 +194,7 @@ var ColorUtils = {},
      *         l: 0
      *     }
      */
-    valueOf: function () {
+    valueOf() {
       return this.getValues();
     },
 
@@ -206,7 +206,7 @@ var ColorUtils = {},
      *
      * @grammar toRGB() => {string}
      */
-    toRGB: function () {
+    toRGB() {
       return ColorUtils.toString(this._color, 'rgb');
     },
 
@@ -218,7 +218,7 @@ var ColorUtils = {},
      *
      * @grammar toRGBA() => {string}
      */
-    toRGBA: function () {
+    toRGBA() {
       return ColorUtils.toString(this._color, 'rgba');
     },
 
@@ -230,7 +230,7 @@ var ColorUtils = {},
      *
      * @grammar toHEX() => {string}
      */
-    toHEX: function () {
+    toHEX() {
       return ColorUtils.toString(this._color, 'hex');
     },
 
@@ -242,7 +242,7 @@ var ColorUtils = {},
      *
      * @grammar toHSL() => {string}
      */
-    toHSL: function () {
+    toHSL() {
       return ColorUtils.toString(this._color, 'hsl');
     },
 
@@ -254,7 +254,7 @@ var ColorUtils = {},
      *
      * @grammar toHSLA() => {string}
      */
-    toHSLA: function () {
+    toHSLA() {
       return ColorUtils.toString(this._color, 'hsla');
     },
 
@@ -265,7 +265,7 @@ var ColorUtils = {},
      * @description 返回当前颜色的 RGB 或 RGBA 表示，如果颜色有透明度，将使用 RGBA 形式，否则是 RGB 形式
      * @grammar toString() => {string}
      */
-    toString: function () {
+    toString() {
       if (this._color.a === 1) {
         return this.toRGB();
       }
@@ -322,8 +322,8 @@ Utils.extend(Color, {
    *     RGB 表示：如 'RGB(200, 200, 0)', 'RGBA(200, 200, 200, .5)'
    *     HSL 表示：如 'HSL(100, 60%, 80%)', 'HSLA(100, 60%, 80%, .5)'
    */
-  parse: function (valStr) {
-    var rgbValue;
+  parse(valStr) {
+    let rgbValue;
 
     if (Utils.isString(valStr)) {
       rgbValue = ColorUtils.parseToValue(valStr);
@@ -354,7 +354,7 @@ Utils.extend(Color, {
    * @param  {number} s 饱和度（Saturation）分量值，取值范围 [0, 100]
    * @param  {number} l 亮度（Lighteness）分量值，取值范围 [0, 100]
    */
-  createHSL: function (h, s, l) {
+  createHSL(h, s, l) {
     return Color.createHSLA(h, s, l, 1);
   },
 
@@ -372,8 +372,8 @@ Utils.extend(Color, {
    * @param  {number} l 亮度（Lighteness）分量值，取值范围 [0, 100]
    * @param  {number} a 透明度（Alpha）分量值，取值范围 [0, 1]
    */
-  createHSLA: function (h, s, l, a) {
-    var colorValue = null;
+  createHSLA(h, s, l, a) {
+    let colorValue = null;
 
     s += '%';
     l += '%';
@@ -396,7 +396,7 @@ Utils.extend(Color, {
    * @param  {number} g 绿色（Green）分量值，取值范围 [0, 255]
    * @param  {number} b 蓝色（Blue）分量值，取值范围 [0, 255]
    */
-  createRGB: function (r, g, b) {
+  createRGB(r, g, b) {
     return Color.createRGBA(r, g, b, 1);
   },
 
@@ -414,15 +414,15 @@ Utils.extend(Color, {
    * @param  {number} b 蓝色（Blue）分量值，取值范围 [0, 255]
    * @param  {number} a 透明度（Alpha）分量值，取值范围 [0, 1]
    */
-  createRGBA: function (r, g, b, a) {
+  createRGBA(r, g, b, a) {
     return new Color(r, g, b, a);
   },
 });
 
 //内部工具对象
 Utils.extend(ColorUtils, {
-  parseToValue: function (valStr) {
-    var rgbaValue = {};
+  parseToValue(valStr) {
+    let rgbaValue = {};
 
     /* 优先检测在调色板中是否有对应的颜色 */
     valStr =
@@ -450,14 +450,14 @@ Utils.extend(ColorUtils, {
     return ColorUtils.overflowFormat(rgbaValue);
   },
 
-  hexToValue: function (hexStr) {
-    var result = {},
-      keys = ['r', 'g', 'b'];
+  hexToValue(hexStr) {
+    let result = {};
+    const keys = ['r', 'g', 'b'];
 
     if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(hexStr)) {
       hexStr = RegExp.$1.split('');
 
-      Utils.each(keys, function (key, index) {
+      Utils.each(keys, (key, index) => {
         if (hexStr.length === 3) {
           result[key] = ColorUtils.toNumber(hexStr[index] + hexStr[index]);
         } else {
@@ -476,10 +476,10 @@ Utils.extend(ColorUtils, {
     return null;
   },
 
-  rgbaToValue: function (rgbaStr) {
-    var result = {},
-      hasAlpha = false,
-      keys = ['r', 'g', 'b'];
+  rgbaToValue(rgbaStr) {
+    let result = {};
+    let hasAlpha = false;
+    const keys = ['r', 'g', 'b'];
 
     if (/^(rgba?)/i.test(rgbaStr)) {
       hasAlpha = RegExp.$1.length === 4;
@@ -490,7 +490,7 @@ Utils.extend(ColorUtils, {
         .replace(/[^0-9,.]/g, '')
         .split(',');
 
-      Utils.each(keys, function (key, index) {
+      Utils.each(keys, (key, index) => {
         result[key] = rgbaStr[index] | 0;
       });
 
@@ -505,9 +505,9 @@ Utils.extend(ColorUtils, {
     return null;
   },
 
-  hslaToValue: function (hslaStr) {
-    var result = {},
-      hasAlpha = false;
+  hslaToValue(hslaStr) {
+    let result = {};
+    let hasAlpha = false;
 
     if (/^(hsla?)/i.test(hslaStr)) {
       hasAlpha = RegExp.$1.length === 4;
@@ -538,7 +538,7 @@ Utils.extend(ColorUtils, {
   },
 
   //hsl值对象转换为rgb值对象
-  hslValueToRGBValue: function (hslValue) {
+  hslValueToRGBValue(hslValue) {
     function trans(v1, v2, vH) {
       if (vH < 0) {
         vH += 1;
@@ -557,9 +557,9 @@ Utils.extend(ColorUtils, {
       return v1;
     }
 
-    var q = null,
-      p = null,
-      result = {};
+    let q = null;
+    let p = null;
+    const result = {};
 
     hslValue = Utils.extend({}, hslValue);
 
@@ -592,10 +592,10 @@ Utils.extend(ColorUtils, {
   },
 
   //rgb值对象转换为hsl值对象
-  rgbValueToHslValue: function (rgbValue) {
-    var max = null,
-      min = null,
-      result = {};
+  rgbValueToHslValue(rgbValue) {
+    let max = null;
+    let min = null;
+    const result = {};
 
     rgbValue = Utils.extend({}, rgbValue);
 
@@ -642,8 +642,8 @@ Utils.extend(ColorUtils, {
     return result;
   },
 
-  toString: function (colorValue, type) {
-    var vals = [];
+  toString(colorValue, type) {
+    const vals = [];
 
     colorValue = Utils.extend({}, colorValue);
 
@@ -653,7 +653,7 @@ Utils.extend(ColorUtils, {
     }
 
     if (type !== 'hex') {
-      Utils.each(type.split(''), function (key) {
+      Utils.each(type.split(''), (key) => {
         vals.push(colorValue[key]);
       });
 
@@ -668,22 +668,22 @@ Utils.extend(ColorUtils, {
   },
 
   //16进制的2个数字转化为10进制， 如果转化失败， 返回0
-  toNumber: function (value) {
+  toNumber(value) {
     return Number('0x' + value) | 0;
   },
 
-  toHexValue: function (value) {
-    var result = value.toString(16);
+  toHexValue(value) {
+    const result = value.toString(16);
 
     return result.length === 1 ? '0' + result : result;
   },
 
   //溢出控制
-  overflowFormat: function (value) {
-    var tmpValue = Utils.extend({}, value),
+  overflowFormat(value) {
+    const tmpValue = Utils.extend({}, value),
       keys = 'rgba';
 
-    Utils.each(keys.split(''), function (key) {
+    Utils.each(keys.split(''), (key) => {
       if (!tmpValue.hasOwnProperty(key)) {
         return;
       }

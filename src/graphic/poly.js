@@ -10,7 +10,7 @@ export default createClass('Poly', {
 
   mixins: [PointContainer],
 
-  constructor: function (points, closeable) {
+  constructor(points, closeable) {
     this.callBase();
 
     //是否可闭合
@@ -23,14 +23,14 @@ export default createClass('Poly', {
   },
 
   //当点集合发生变化时采取的动作
-  onContainerChanged: function () {
+  onContainerChanged() {
     if (this.changeable) {
       this.update();
     }
   },
 
-  update: function () {
-    var drawer = this.getDrawer(),
+  update() {
+    const drawer = this.getDrawer(),
       points = this.getPoints();
 
     drawer.clear();
@@ -41,8 +41,8 @@ export default createClass('Poly', {
 
     drawer.moveTo(points[0]);
 
-    for (var i = 1, point, len = points.length; i < len; i++) {
-      point = points[i];
+    for (let i = 1; i < points.length; i++) {
+      const point = points[i];
 
       drawer.lineTo(point);
     }

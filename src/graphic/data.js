@@ -1,16 +1,16 @@
 import { createClass } from '../core/class.js';
 export default createClass('Data', {
-  constructor: function () {
+  constructor() {
     this._data = {};
   },
-  setData: function (name, value) {
+  setData(name, value) {
     this._data[name] = value;
     return this;
   },
-  getData: function (name) {
+  getData(name) {
     return this._data[name];
   },
-  removeData: function (name) {
+  removeData(name) {
     delete this._data[name];
     return this;
   },

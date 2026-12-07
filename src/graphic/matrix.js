@@ -3,7 +3,7 @@ import Box from './box.js';
 import Point from './point.js';
 import { createClass } from '../core/class.js';
 
-var mPattern = /matrix\s*\((.+)\)/i;
+const mPattern = /matrix\s*\((.+)\)/i;
 
 // 注意，合并的结果是先执行m2，再执行m1的结果
 function mergeMatrixData(m2, m1) {
@@ -21,16 +21,16 @@ function d2r(deg) {
   return (deg * Math.PI) / 180;
 }
 
-var Matrix = createClass('Matrix', {
-  constructor: function () {
-    if (arguments.length) {
-      this.setMatrix.apply(this, arguments);
+const Matrix = createClass('Matrix', {
+  constructor(...args) {
+    if (args.length) {
+      this.setMatrix(...args);
     } else {
       this.setMatrix(1, 0, 0, 1, 0, 0);
     }
   },
 
-  translate: function (x, y) {
+  translate(x, y) {
     this.m = mergeMatrixData(this.m, {
       a: 1,
       c: 0,
@@ -42,9 +42,9 @@ var Matrix = createClass('Matrix', {
     return this;
   },
 
-  rotate: function (deg) {
-    var rad = d2r(deg);
-    var sin = Math.sin(rad),
+  rotate(deg) {
+    const rad = d2r(deg);
+    const sin = Math.sin(rad),
       cos = Math.cos(rad);
     this.m = mergeMatrixData(this.m, {
       a: cos,
@@ -57,7 +57,7 @@ var Matrix = createClass('Matrix', {
     return this;
   },
 
-  scale: function (sx, sy) {
+  scale(sx, sy) {
     if (sy === undefined) {
       sy = sx;
     }
@@ -72,11 +72,11 @@ var Matrix = createClass('Matrix', {
     return this;
   },
 
-  skew: function (degX, degY) {
+  skew(degX, degY) {
     if (degY === undefined) {
       degY = degX;
     }
-    var tx = Math.tan(d2r(degX)),
+    const tx = Math.tan(d2r(degX)),
       ty = Math.tan(d2r(degY));
     this.m = mergeMatrixData(this.m, {
       a: 1,
@@ -94,100 +94,88 @@ var Matrix = createClass('Matrix', {
    *
    * 这是我解方程算出来的
    */
-  inverse: function () {
-    var m = this.m,
-      a = m.a,
-      b = m.b,
-      c = m.c,
-      d = m.d,
-      e = m.e,
-      f = m.f,
-      k,
-      aa,
-      bb,
-      cc,
-      dd,
-      ee,
-      ff;
-    k = a * d - b * c;
-    aa = d / k;
-    bb = -b / k;
-    cc = -c / k;
-    dd = a / k;
-    ee = (c * f - e * d) / k;
-    ff = (b * e - a * f) / k;
+  inverse() {
+    const { a, b, c, d, e, f } = this.m;
+
+    const k = a * d - b * c;
+    const aa = d / k;
+    const bb = -b / k;
+    const cc = -c / k;
+    const dd = a / k;
+    const ee = (c * f - e * d) / k;
+    const ff = (b * e - a * f) / k;
     return new Matrix(aa, bb, cc, dd, ee, ff);
   },
 
-  setMatrix: function (a, b, c, d, e, f) {
+  setMatrix(a, b, c, d, e, f) {
     if (arguments.length === 1) {
-      this.m = utils.clone(arguments[0]);
+      this.m = utils.clone(a);
     } else {
       this.m = {
-        a: a,
-        b: b,
-        c: c,
-        d: d,
-        e: e,
-        f: f,
+        a,
+        b,
+        c,
+        d,
+        e,
+        f,
       };
     }
     return this;
   },
 
-  getMatrix: function () {
+  getMatrix() {
     return utils.clone(this.m);
   },
 
-  getTranslate: function () {
-    var m = this.m;
+  getTranslate() {
+    const m = this.m;
     return {
       x: m.e / m.a,
       y: m.f / m.d,
     };
   },
 
-  mergeMatrix: function (matrix) {
+  mergeMatrix(matrix) {
     return new Matrix(mergeMatrixData(this.m, matrix.m));
   },
 
-  merge: function (matrix) {
+  merge(matrix) {
     return this.mergeMatrix(matrix);
   },
 
-  toString: function () {
+  toString() {
     return this.valueOf().join(' ');
   },
 
-  valueOf: function () {
-    var m = this.m;
+  valueOf() {
+    const m = this.m;
     return [m.a, m.b, m.c, m.d, m.e, m.f];
   },
 
-  equals: function (matrix) {
-    var m1 = this.m,
+  equals(matrix) {
+    const m1 = this.m,
       m2 = matrix.m;
     return (
       m1.a == m2.a && m1.b == m2.b && m1.c == m2.c && m1.d == m2.d && m1.e == m2.e && m1.f == m2.f
     );
   },
 
-  transformPoint: function () {
-    return Matrix.transformPoint.apply(null, [].slice.call(arguments).concat([this.m]));
+  transformPoint(...point) {
+    return Matrix.transformPoint(...point, this.m);
   },
 
-  transformBox: function (box) {
+  transformBox(box) {
     return Matrix.transformBox(box, this.m);
   },
 
-  clone: function () {
+  clone() {
     return new Matrix(this.m);
   },
 });
 
 Matrix.parse = function (str) {
-  var match;
-  var f = parseFloat;
+  let match;
+  const f = parseFloat;
   if (str instanceof Array) {
     return new Matrix({
       a: str[0],
@@ -199,7 +187,7 @@ Matrix.parse = function (str) {
     });
   }
   if ((match = mPattern.exec(str))) {
-    var values = match[1].split(',');
+    let values = match[1].split(',');
     if (values.length != 6) {
       values = match[1].split(' '); //ie
     }
@@ -225,19 +213,19 @@ Matrix.transformPoint = function (x, y, m) {
 };
 
 Matrix.transformBox = function (box, matrix) {
-  var xMin = Number.MAX_VALUE,
-    xMax = -Number.MAX_VALUE,
-    yMin = Number.MAX_VALUE,
-    yMax = -Number.MAX_VALUE;
-  var bps = [
+  let xMin = Number.MAX_VALUE;
+  let xMax = -Number.MAX_VALUE;
+  let yMin = Number.MAX_VALUE;
+  let yMax = -Number.MAX_VALUE;
+  const bps = [
     [box.x, box.y],
     [box.x + box.width, box.y],
     [box.x, box.y + box.height],
     [box.x + box.width, box.y + box.height],
   ];
-  var bp,
-    rp,
-    rps = [];
+  let bp;
+  let rp;
+  const rps = [];
   while ((bp = bps.pop())) {
     rp = Matrix.transformPoint(bp[0], bp[1], matrix);
     rps.push(rp);
@@ -260,7 +248,7 @@ Matrix.transformBox = function (box, matrix) {
 
 // 获得从 node 到 refer 的变换矩阵
 Matrix.getCTM = function (target, refer) {
-  var ctm = {
+  let ctm = {
     a: 1,
     b: 0,
     c: 0,
@@ -268,7 +256,7 @@ Matrix.getCTM = function (target, refer) {
     e: 0,
     f: 0,
   };
-  var node = target.shapeNode || target.node;
+  const node = target.shapeNode || target.node;
 
   refer = refer || 'parent';
   /**
@@ -277,7 +265,7 @@ Matrix.getCTM = function (target, refer) {
    * @Editor Naixor
    */
   function getTransformToElement(target, source) {
-    var matrix;
+    let matrix;
     try {
       matrix = source.getScreenCTM().inverse();
     } catch {

@@ -1,8 +1,8 @@
-var doc = document;
-var id = 0;
-var svg = {
-  createNode: function (name) {
-    var node = doc.createElementNS(svg.ns, name);
+const doc = document;
+let id = 0;
+const svg = {
+  createNode(name) {
+    const node = doc.createElementNS(svg.ns, name);
     node.id = 'kity_' + name + '_' + id++;
     return node;
   },

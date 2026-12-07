@@ -1,11 +1,11 @@
 import kity from '../index.js';
 
 window.onload = function () {
-  var paper = new kity.Paper(document.body);
+  const paper = new kity.Paper(document.body);
 
   paper.setWidth(400).setHeight(300);
 
-  var rect = new kity.Rect(200, 100, 10, 10);
+  const rect = new kity.Rect(200, 100, 10, 10);
   rect.fill(
     new kity.RadialGradient().pipe(function () {
       this.setCenter(0.5, 0.5);

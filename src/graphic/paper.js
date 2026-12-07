@@ -9,10 +9,10 @@ import Styled from './styled.js';
 import Matrix from './matrix.js';
 import Shape from './shape.js';
 
-var Paper = createClass('Paper', {
+const Paper = createClass('Paper', {
   mixins: [ShapeContainer, EventHandler, Styled, ViewBox],
 
-  constructor: function (container) {
+  constructor(container) {
     this.callBase();
 
     this.node = this.createSVGNode();
@@ -30,7 +30,7 @@ var Paper = createClass('Paper', {
     this.callMixin();
   },
 
-  renderTo: function (container) {
+  renderTo(container) {
     if (utils.isString(container)) {
       container = document.getElementById(container);
     }
@@ -38,42 +38,43 @@ var Paper = createClass('Paper', {
     container.appendChild(this.node);
   },
 
-  createSVGNode: function () {
-    var node = svg.createNode('svg');
+  createSVGNode() {
+    const node = svg.createNode('svg');
     node.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
     node.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
     node.setAttribute('version', '1.1');
     return node;
   },
 
-  getNode: function () {
+  getNode() {
     return this.node;
   },
 
-  getContainer: function () {
+  getContainer() {
     return this.container;
   },
 
-  getWidth: function () {
+  getWidth() {
     return this.node.clientWidth;
   },
 
-  setWidth: function (width) {
+  setWidth(width) {
     this.node.setAttribute('width', width);
     return this;
   },
 
-  getHeight: function () {
+  getHeight() {
     return this.node.clientHeight;
   },
 
-  setHeight: function (height) {
+  setHeight(height) {
     this.node.setAttribute('height', height);
     return this;
   },
 
-  setViewPort: function (cx, cy, zoom) {
-    var viewport, box;
+  setViewPort(cx, cy, zoom) {
+    let viewport;
+
     if (arguments.length == 1) {
       viewport = arguments[0];
       cx = viewport.center.x;
@@ -81,10 +82,10 @@ var Paper = createClass('Paper', {
       zoom = viewport.zoom;
     }
     zoom = zoom || 1;
-    box = this.getViewBox();
+    const box = this.getViewBox();
 
-    var matrix = new Matrix();
-    var dx = box.x + box.width / 2 - cx,
+    const matrix = new Matrix();
+    const dx = box.x + box.width / 2 - cx,
       dy = box.y + box.height / 2 - cy;
     matrix.translate(-cx, -cy);
     matrix.scale(zoom);
@@ -101,14 +102,14 @@ var Paper = createClass('Paper', {
         x: dx,
         y: dy,
       },
-      zoom: zoom,
+      zoom,
     };
     return this;
   },
 
-  getViewPort: function () {
+  getViewPort() {
     if (!this.viewport) {
-      var box = this.getViewBox();
+      const box = this.getViewBox();
       return {
         zoom: 1,
         center: {
@@ -124,20 +125,20 @@ var Paper = createClass('Paper', {
     return this.viewport;
   },
 
-  getViewPortMatrix: function () {
+  getViewPortMatrix() {
     return Matrix.parse(this.shapeNode.getAttribute('transform'));
   },
 
-  getViewPortTransform: function () {
-    var m = this.shapeNode.getCTM();
+  getViewPortTransform() {
+    const m = this.shapeNode.getCTM();
     return new Matrix(m.a, m.b, m.c, m.d, m.e, m.f);
   },
 
-  getTransform: function () {
+  getTransform() {
     return this.getViewPortTransform().reverse();
   },
 
-  addResource: function (resource) {
+  addResource(resource) {
     this.resources.appendItem(resource);
 
     if (resource.node) {
@@ -147,7 +148,7 @@ var Paper = createClass('Paper', {
     return this;
   },
 
-  removeResource: function (resource) {
+  removeResource(resource) {
     if (resource.remove) {
       resource.remove();
     }
@@ -157,27 +158,27 @@ var Paper = createClass('Paper', {
     return this;
   },
 
-  getPaper: function () {
+  getPaper() {
     return this;
   },
 });
 
 extendClass(Shape, {
-  getPaper: function () {
-    var parent = this.container;
+  getPaper() {
+    let parent = this.container;
     while (parent && parent instanceof Paper === false) {
       parent = parent.container;
     }
     return parent;
   },
-  isAttached: function () {
+  isAttached() {
     return !!this.getPaper();
   },
-  whenPaperReady: function (fn) {
-    var me = this;
+  whenPaperReady(fn) {
+    const me = this;
 
     function check() {
-      var paper = me.getPaper();
+      const paper = me.getPaper();
       if (paper && fn) {
         fn.call(me, paper);
       }

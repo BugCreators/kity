@@ -8,7 +8,7 @@ import { createClass } from '../../core/class.js';
 export default createClass('OffsetEffect', {
   base: Effect,
 
-  constructor: function (dx, dy, input) {
+  constructor(dx, dy, input) {
     this.callBase(Effect.NAME_OFFSET);
 
     this.set('dx', Utils.getValue(dx, 0));

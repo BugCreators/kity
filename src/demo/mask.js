@@ -1,7 +1,7 @@
 import kity from '../index.js';
 
 window.onload = function () {
-  var paper = new kity.Paper(document.body),
+  const paper = new kity.Paper(document.body),
     circle = new kity.Circle(100, 200, 200),
     circleMask = new kity.Circle(100, 200, 200),
     mask = new kity.Mask(),

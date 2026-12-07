@@ -8,7 +8,7 @@ import { createClass } from '../../core/class.js';
 export default createClass('GaussianblurEffect', {
   base: Effect,
 
-  constructor: function (stdDeviation, input) {
+  constructor(stdDeviation, input) {
     this.callBase(Effect.NAME_GAUSSIAN_BLUR);
 
     this.set('stdDeviation', Utils.getValue(stdDeviation, 1));

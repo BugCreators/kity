@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import process from 'node:process';
-import { createServer } from 'vite';
-import { launch } from './browser-helpers.mjs';
+import { build } from 'vite';
+import { launch, serve } from './browser-helpers.mjs';
 
 async function pages(directory) {
   return (
@@ -27,14 +27,23 @@ try {
       name === 'render'
         ? (await pages(root + '/examples')).map((path) => path.slice(root.length + 1))
         : ['index.html', 'examples.html', 'char.html'];
-    const server = await createServer({
+    const output = resolve('.build_tmp', name);
+    await build({
       root,
       configFile: false,
-      server: { host: '127.0.0.1', port: 0 },
+      base: './',
+      logLevel: 'error',
+      build: {
+        target: 'chrome86',
+        cssTarget: 'chrome86',
+        outDir: output,
+        emptyOutDir: true,
+        rolldownOptions: { input: paths.map((path) => resolve(root, path)) },
+      },
     });
+    const server = await serve(output);
     try {
-      await server.listen();
-      const origin = server.resolvedUrls.local[0];
+      const origin = server.origin;
       for (const path of paths) {
         const page = await browser.newPage();
         const errors = [];
@@ -42,9 +51,11 @@ try {
         await page.route('**/lib/kitygraph.all.js', (route) =>
           route.fulfill({ contentType: 'text/javascript', body }),
         );
-        await page.goto(origin + path);
+        await page.goto(origin + '/' + path);
         try {
-          await page.waitForSelector('#container svg text', { state: 'attached', timeout: 10000 });
+          await page.waitForFunction(() => !!document.querySelector('#container svg text'), null, {
+            timeout: 10000,
+          });
         } catch {
           throw new Error(
             name +

@@ -4,65 +4,65 @@ import { createClass } from '../core/class.js';
 export default createClass('TextContent', {
   base: Shape,
 
-  constructor: function (nodeType) {
+  constructor(nodeType) {
     // call shape constructor
     this.callBase(nodeType);
     this.shapeNode = this.shapeNode || this.node;
     this.shapeNode.setAttribute('text-rendering', 'geometricPrecision');
   },
 
-  clearContent: function () {
+  clearContent() {
     while (this.shapeNode.firstChild) {
       this.shapeNode.removeChild(this.shapeNode.firstChild);
     }
     return this;
   },
 
-  setContent: function (content) {
+  setContent(content) {
     this.shapeNode.textContent = content;
     return this;
   },
 
-  getContent: function () {
+  getContent() {
     return this.shapeNode.textContent;
   },
 
-  appendContent: function (content) {
+  appendContent(content) {
     this.shapeNode.textContent += content;
     return this;
   },
 
-  setSize: function (value) {
+  setSize(value) {
     return this.setFontSize(value);
   },
 
-  setFontSize: function (value) {
+  setFontSize(value) {
     return this.setFont({
       size: value,
     });
   },
 
-  setFontFamily: function (value) {
+  setFontFamily(value) {
     return this.setFont({
       family: value,
     });
   },
 
-  setFontBold: function (bold) {
+  setFontBold(bold) {
     return this.setFont({
       weight: bold ? 'bold' : 'normal',
     });
   },
 
-  setFontItalic: function (italic) {
+  setFontItalic(italic) {
     return this.setFont({
       style: italic ? 'italic' : 'normal',
     });
   },
 
-  setFont: function (font) {
-    var node = this.node;
-    ['family', 'size', 'weight', 'style'].forEach(function (section) {
+  setFont(font) {
+    const node = this.node;
+    ['family', 'size', 'weight', 'style'].forEach((section) => {
       if (font[section] === null) {
         node.removeAttribute('font-' + section);
       } else if (font[section]) {
@@ -72,15 +72,15 @@ export default createClass('TextContent', {
     return this;
   },
 
-  getExtentOfChar: function (index) {
+  getExtentOfChar(index) {
     return this.node.getExtentOfChar(index);
   },
 
-  getRotationOfChar: function (index) {
+  getRotationOfChar(index) {
     return this.node.getRotationOfChar(index);
   },
 
-  getCharNumAtPosition: function (x, y) {
+  getCharNumAtPosition(x, y) {
     return this.node.getCharNumAtPosition(this.node.viewportElement.createSVGPoint(x, y));
   },
 });

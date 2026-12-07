@@ -14,7 +14,7 @@ import Filter from './filter.js';
 export default createClass('ProjectionFilter', {
   base: Filter,
 
-  constructor: function (stdDeviation, dx, dy) {
+  constructor(stdDeviation, dx, dy) {
     this.callBase();
 
     this.gaussianblurEffect = new GaussianblurEffect(stdDeviation, Effect.INPUT_SOURCE_ALPHA);
@@ -42,9 +42,9 @@ export default createClass('ProjectionFilter', {
   },
 
   // 设置投影颜色
-  setColor: function (color) {
-    var matrix = null,
-      colorValue = [];
+  setColor(color) {
+    let matrix = null;
+    const colorValue = [];
 
     if (Utils.isString(color)) {
       color = Color.parse(color);
@@ -61,7 +61,7 @@ export default createClass('ProjectionFilter', {
     colorValue.push(color.get('b'));
 
     // rgb 分量更改
-    for (var i = 0, len = colorValue.length; i < len; i++) {
+    for (let i = 0, len = colorValue.length; i < len; i++) {
       matrix[i * 5 + 3] = colorValue[i] / 255;
     }
 
@@ -74,8 +74,8 @@ export default createClass('ProjectionFilter', {
   },
 
   // 设置投影透明度
-  setOpacity: function (opacity) {
-    var matrix = this.colorMatrixEffect.get('values').split(' ');
+  setOpacity(opacity) {
+    const matrix = this.colorMatrixEffect.get('values').split(' ');
 
     matrix[18] = opacity;
 
@@ -85,20 +85,20 @@ export default createClass('ProjectionFilter', {
   },
 
   // 设置阴影偏移量
-  setOffset: function (dx, dy) {
+  setOffset(dx, dy) {
     this.setOffsetX(dx);
     this.setOffsetY(dy);
   },
 
-  setOffsetX: function (dx) {
+  setOffsetX(dx) {
     this.offsetEffect.set('dx', dx);
   },
 
-  setOffsetY: function (dy) {
+  setOffsetY(dy) {
     this.offsetEffect.set('dy', dy);
   },
 
-  setDeviation: function (deviation) {
+  setDeviation(deviation) {
     this.gaussianblurEffect.set('stdDeviation', deviation);
   },
 });

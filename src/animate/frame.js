@@ -5,7 +5,7 @@
  */
 
 // 原生动画帧方法 polyfill
-var requestAnimationFrame =
+const requestAnimationFrame =
   window.requestAnimationFrame ||
   window.mozRequestAnimationFrame ||
   window.webkitRequestAnimationFrame ||
@@ -14,7 +14,7 @@ var requestAnimationFrame =
     return setTimeout(fn, 1000 / 60);
   };
 
-var cancelAnimationFrame =
+const cancelAnimationFrame =
   window.cancelAnimationFrame ||
   window.mozCancelAnimationFrame ||
   window.webkitCancelAnimationFrame ||
@@ -22,10 +22,10 @@ var cancelAnimationFrame =
   window.clearTimeout;
 
 // 上一个请求的原生动画帧 id
-var frameRequestId;
+let frameRequestId;
 
 // 等待执行的帧动作的集合，这些帧的方法将在下个原生动画帧同步执行
-var pendingFrames = [];
+let pendingFrames = [];
 
 /**
  * 添加一个帧到等待集合中
@@ -42,7 +42,7 @@ function pushFrame(frame) {
  * 执行所有等待帧
  */
 function executePendingFrames() {
-  var frames = pendingFrames;
+  const frames = pendingFrames;
   pendingFrames = [];
   while (frames.length) {
     executeFrame(frames.pop());
@@ -91,7 +91,7 @@ function executePendingFrames() {
  * ```
  */
 function requestFrame(action) {
-  var frame = initFrame(action);
+  const frame = initFrame(action);
   pushFrame(frame);
   return frame;
 }
@@ -112,7 +112,7 @@ function requestFrame(action) {
  * ```
  */
 function releaseFrame(frame) {
-  var index = pendingFrames.indexOf(frame);
+  const index = pendingFrames.indexOf(frame);
   if (~index) {
     pendingFrames.splice(index, 1);
   }
@@ -125,12 +125,12 @@ function releaseFrame(frame) {
  * 初始化一个帧，主要用于后续计算
  */
 function initFrame(action) {
-  var frame = {
+  const frame = {
     index: 0,
     time: +new Date(),
     elapsed: 0,
-    action: action,
-    next: function () {
+    action,
+    next() {
       pushFrame(frame);
     },
   };
@@ -142,10 +142,10 @@ function initFrame(action) {
  */
 function executeFrame(frame) {
   // 当前帧时间错
-  var time = +new Date();
+  const time = +new Date();
 
   // 当上一帧到当前帧经过的时间
-  var dur = time - frame.time;
+  let dur = time - frame.time;
 
   //
   // http://stackoverflow.com/questions/13133434/requestanimationframe-detect-stop

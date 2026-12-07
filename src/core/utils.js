@@ -10,7 +10,7 @@
  * @static
  * @description 提供常用的工具方法
  */
-var utils = {
+const utils = {
   /**
    * @method each()
    * @for kity.Utils
@@ -51,13 +51,13 @@ var utils = {
       return;
     }
     if (obj.length === +obj.length) {
-      for (var i = 0, l = obj.length; i < l; i++) {
+      for (let i = 0, l = obj.length; i < l; i++) {
         if (iterator.call(context, obj[i], i, obj) === false) {
           return false;
         }
       }
     } else {
-      for (var key in obj) {
+      for (const key in obj) {
         if (obj.hasOwnProperty(key)) {
           if (iterator.call(context, obj[key], key, obj) === false) {
             return false;
@@ -99,13 +99,11 @@ var utils = {
    * console.log(a); // {key1: 'a1', key2: 'b2', key3: 'b3', key4: 'c4'}
    * ```
    */
-  extend: function extend(t) {
-    var a = arguments,
-      notCover = this.isBoolean(a[a.length - 1]) ? a[a.length - 1] : false,
-      len = this.isBoolean(a[a.length - 1]) ? a.length - 1 : a.length;
-    for (var i = 1; i < len; i++) {
-      var x = a[i];
-      for (var k in x) {
+  extend(t, ...sources) {
+    const last = sources[sources.length - 1];
+    const notCover = this.isBoolean(last) ? sources.pop() : false;
+    for (const x of sources) {
+      for (const k in x) {
         if (!notCover || !t.hasOwnProperty(k)) {
           t[k] = x[k];
         }
@@ -123,13 +121,11 @@ var utils = {
    * @param {parameter} sources 源对象
    * @param {boolean} notCover 是否不要覆盖源对象已有的属性
    */
-  deepExtend: function (t, _s) {
-    var a = arguments,
-      notCover = this.isBoolean(a[a.length - 1]) ? a[a.length - 1] : false,
-      len = this.isBoolean(a[a.length - 1]) ? a.length - 1 : a.length;
-    for (var i = 1; i < len; i++) {
-      var x = a[i];
-      for (var k in x) {
+  deepExtend(t, ...sources) {
+    const last = sources[sources.length - 1];
+    const notCover = this.isBoolean(last) ? sources.pop() : false;
+    for (const x of sources) {
+      for (const k in x) {
         if (!notCover || !t.hasOwnProperty(k)) {
           if (this.isObject(t[k]) && this.isObject(x[k])) {
             this.deepExtend(t[k], x[k], notCover);
@@ -167,8 +163,8 @@ var utils = {
    * ```
    */
   clone: function clone(obj) {
-    var cloned = {};
-    for (var m in obj) {
+    const cloned = {};
+    for (const m in obj) {
       if (obj.hasOwnProperty(m)) {
         cloned[m] = obj[m];
       }
@@ -206,11 +202,11 @@ var utils = {
     return JSON.parse(JSON.stringify(obj));
   },
 
-  queryPath: function (path, obj) {
-    var arr = path.split('.');
-    var i = 0,
-      tmp = obj,
-      l = arr.length;
+  queryPath(path, obj) {
+    const arr = path.split('.');
+    let i = 0;
+    let tmp = obj;
+    const l = arr.length;
     while (i < l) {
       if (arr[i] in tmp) {
         tmp = tmp[arr[i]];
@@ -224,7 +220,7 @@ var utils = {
     }
   },
 
-  getValue: function (value, defaultValue) {
+  getValue(value, defaultValue) {
     return value !== undefined ? value : defaultValue;
   },
 
@@ -243,9 +239,9 @@ var utils = {
    * ```
    */
   flatten: function flatten(arr) {
-    var result = [],
-      length = arr.length,
-      i;
+    let result = [];
+    const length = arr.length;
+    let i;
     for (i = 0; i < length; i++) {
       if (arr[i] instanceof Array) {
         result = result.concat(utils.flatten(arr[i]));
@@ -299,7 +295,10 @@ var utils = {
    * ```
    */
   paralle: function paralle(v1, v2, op) {
-    var Class, index, name, value;
+    let Class;
+    let index;
+    let name;
+    let value;
 
     // 数组
     if (v1 instanceof Array) {
@@ -402,7 +401,7 @@ var utils = {
  * @description 判断一个值是否为布尔类型
  * @param  {any} unknown 要判断的值
  */
-utils.each(['String', 'Function', 'Array', 'Number', 'RegExp', 'Object', 'Boolean'], function (v) {
+utils.each(['String', 'Function', 'Array', 'Number', 'RegExp', 'Object', 'Boolean'], (v) => {
   utils['is' + v] = function typeCheck(obj) {
     return Object.prototype.toString.apply(obj) == '[object ' + v + ']';
   };

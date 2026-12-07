@@ -6,10 +6,10 @@ import Shape from '../graphic/shape.js';
  * Filter 基类
  */
 
-var Filter = createClass('Filter', {
+const Filter = createClass('Filter', {
   mixins: [EffectContainer],
 
-  constructor: function (x, y, width, height) {
+  constructor(x, y, width, height) {
     this.node = svg.createNode('filter');
 
     if (x !== undefined) {
@@ -26,34 +26,34 @@ var Filter = createClass('Filter', {
     }
   },
 
-  getId: function () {
+  getId() {
     return this.id;
   },
 
-  setId: function (id) {
+  setId(id) {
     this.node.id = id;
 
     return this;
   },
 
-  set: function (key, value) {
+  set(key, value) {
     this.node.setAttribute(key, value);
 
     return this;
   },
 
-  get: function (key) {
+  get(key) {
     return this.node.getAttribute(key);
   },
 
-  getNode: function () {
+  getNode() {
     return this.node;
   },
 });
 
 extendClass(Shape, {
-  applyFilter: function (filter) {
-    var filterId = filter.get('id');
+  applyFilter(filter) {
+    const filterId = filter.get('id');
 
     if (filterId) {
       this.node.setAttribute('filter', 'url(#' + filterId + ')');

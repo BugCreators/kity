@@ -10,20 +10,19 @@
  * @static
  * @description 提供浏览器信息
  */
-var browser = (function () {
-  var agent = navigator.userAgent.toLowerCase(),
-    opera = window.opera,
-    browser;
+const browser = (function () {
+  const agent = navigator.userAgent.toLowerCase();
+  const opera = window.opera;
 
   // 浏览器对象
-  browser = {
+  const browser = {
     /**
      * @property platform
      * @description 获取浏览器所在系统,"Win"->Windows;"Mac"->Mac;"Lux"->Linux
      * @type {String}
      */
     platform: (function (navigator) {
-      var _p = {
+      const _p = {
         win32: 'Win',
         macintel: 'Mac',
       };
@@ -94,7 +93,7 @@ var browser = (function () {
   browser.ie = !browser.lb && /(msie\s|trident.*rv:)([\w.]+)/.test(agent);
   browser.gecko = navigator.product == 'Gecko' && !browser.webkit && !browser.opera && !browser.ie;
 
-  var version = 0;
+  let version = 0;
 
   // Internet Explorer 6.0+
   if (browser.ie) {
@@ -107,7 +106,7 @@ var browser = (function () {
 
   // Gecko.
   if (browser.gecko) {
-    var geckoRelease = agent.match(/rv:([\d.]+)/);
+    let geckoRelease = agent.match(/rv:([\d.]+)/);
     if (geckoRelease) {
       geckoRelease = geckoRelease[1].split('.');
       version = geckoRelease[0] * 10000 + (geckoRelease[1] || 0) * 100 + (geckoRelease[2] || 0) * 1;

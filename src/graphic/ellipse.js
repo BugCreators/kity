@@ -5,7 +5,7 @@ import Path from './path.js';
 export default createClass('Ellipse', {
   base: Path,
 
-  constructor: function (rx, ry, cx, cy) {
+  constructor(rx, ry, cx, cy) {
     this.callBase();
     this.rx = rx || 0;
     this.ry = ry || 0;
@@ -14,13 +14,13 @@ export default createClass('Ellipse', {
     this.update();
   },
 
-  update: function () {
-    var rx = this.rx,
+  update() {
+    const rx = this.rx,
       ry = this.ry,
       x1 = this.cx + rx,
       x2 = this.cx - rx,
       y = this.cy;
-    var drawer = this.getDrawer();
+    const drawer = this.getDrawer();
     drawer.clear();
     drawer.moveTo(x1, y);
     drawer.arcTo(rx, ry, 0, 1, 1, x2, y);
@@ -28,52 +28,52 @@ export default createClass('Ellipse', {
     return this;
   },
 
-  getRadius: function () {
+  getRadius() {
     return {
       x: this.rx,
       y: this.ry,
     };
   },
 
-  getRadiusX: function () {
+  getRadiusX() {
     return this.rx;
   },
 
-  getRadiusY: function () {
+  getRadiusY() {
     return this.ry;
   },
 
-  getCenter: function () {
+  getCenter() {
     return new Point(this.cx, this.cy);
   },
 
-  getCenterX: function () {
+  getCenterX() {
     return this.cx;
   },
 
-  getCenterY: function () {
+  getCenterY() {
     return this.cy;
   },
 
-  setRadius: function (rx, ry) {
+  setRadius(rx, ry) {
     this.rx = rx;
     this.ry = ry;
     return this.update();
   },
 
-  setRadiusX: function (rx) {
+  setRadiusX(rx) {
     this.rx = rx;
     return this.update();
   },
 
-  setRadiusY: function (ry) {
+  setRadiusY(ry) {
     this.ry = ry;
     return this.update();
   },
 
-  setCenter: function (cx, cy) {
+  setCenter(cx, cy) {
     if (arguments.length == 1) {
-      var p = Point.parse(arguments[0]);
+      const p = Point.parse(arguments[0]);
       cx = p.x;
       cy = p.y;
     }
@@ -82,12 +82,12 @@ export default createClass('Ellipse', {
     return this.update();
   },
 
-  setCenterX: function (cx) {
+  setCenterX(cx) {
     this.cx = cx;
     return this.update();
   },
 
-  setCenterY: function (cy) {
+  setCenterY(cy) {
     this.cy = cy;
     return this.update();
   },

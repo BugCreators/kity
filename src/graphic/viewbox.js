@@ -1,7 +1,7 @@
 import { createClass } from '../core/class.js';
 export default createClass('ViewBox', {
-  getViewBox: function () {
-    var attr = this.node.getAttribute('viewBox');
+  getViewBox() {
+    let attr = this.node.getAttribute('viewBox');
     if (attr === null) {
       // firefox:
       // 1. viewBox 没有设置过的时候获得的是 null
@@ -24,7 +24,7 @@ export default createClass('ViewBox', {
     }
   },
 
-  setViewBox: function (x, y, width, height) {
+  setViewBox(x, y, width, height) {
     this.node.setAttribute('viewBox', [x, y, width, height].join(' '));
     return this;
   },

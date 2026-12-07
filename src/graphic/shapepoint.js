@@ -7,19 +7,19 @@ import Point from './point.js';
 export default createClass('ShapePoint', {
   base: Point,
 
-  constructor: function (px, py) {
+  constructor(px, py) {
     this.callBase(px, py);
   },
 
-  setX: function (x) {
+  setX(x) {
     return this.setPoint(x, this.y);
   },
 
-  setY: function (y) {
+  setY(y) {
     return this.setPoint(this.x, y);
   },
 
-  setPoint: function (x, y) {
+  setPoint(x, y) {
     this.x = x;
     this.y = y;
 
@@ -28,11 +28,11 @@ export default createClass('ShapePoint', {
     return this;
   },
 
-  getPoint: function () {
+  getPoint() {
     return this;
   },
 
-  update: function () {
+  update() {
     if (this.container && this.container.update) {
       this.container.update();
     }

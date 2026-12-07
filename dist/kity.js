@@ -83,33 +83,29 @@ var Kity = (function(exports) {
 		each: function each(obj, iterator, context) {
 			if (obj === null) return;
 			if (obj.length === +obj.length) {
-				for (var i = 0, l = obj.length; i < l; i++) if (iterator.call(context, obj[i], i, obj) === false) return false;
-			} else for (var key in obj) if (obj.hasOwnProperty(key)) {
+				for (let i = 0, l = obj.length; i < l; i++) if (iterator.call(context, obj[i], i, obj) === false) return false;
+			} else for (const key in obj) if (obj.hasOwnProperty(key)) {
 				if (iterator.call(context, obj[key], key, obj) === false) return false;
 			}
 		},
-		extend: function extend(t) {
-			var a = arguments, notCover = this.isBoolean(a[a.length - 1]) ? a[a.length - 1] : false, len = this.isBoolean(a[a.length - 1]) ? a.length - 1 : a.length;
-			for (var i = 1; i < len; i++) {
-				var x = a[i];
-				for (var k in x) if (!notCover || !t.hasOwnProperty(k)) t[k] = x[k];
-			}
+		extend(t, ...sources) {
+			const last = sources[sources.length - 1];
+			const notCover = this.isBoolean(last) ? sources.pop() : false;
+			for (const x of sources) for (const k in x) if (!notCover || !t.hasOwnProperty(k)) t[k] = x[k];
 			return t;
 		},
-		deepExtend: function(t, _s) {
-			var a = arguments, notCover = this.isBoolean(a[a.length - 1]) ? a[a.length - 1] : false, len = this.isBoolean(a[a.length - 1]) ? a.length - 1 : a.length;
-			for (var i = 1; i < len; i++) {
-				var x = a[i];
-				for (var k in x) if (!notCover || !t.hasOwnProperty(k)) {
-					if (this.isObject(t[k]) && this.isObject(x[k])) this.deepExtend(t[k], x[k], notCover);
-					else t[k] = x[k];
-				}
+		deepExtend(t, ...sources) {
+			const last = sources[sources.length - 1];
+			const notCover = this.isBoolean(last) ? sources.pop() : false;
+			for (const x of sources) for (const k in x) if (!notCover || !t.hasOwnProperty(k)) {
+				if (this.isObject(t[k]) && this.isObject(x[k])) this.deepExtend(t[k], x[k], notCover);
+				else t[k] = x[k];
 			}
 			return t;
 		},
 		clone: function clone(obj) {
-			var cloned = {};
-			for (var m in obj) if (obj.hasOwnProperty(m)) cloned[m] = obj[m];
+			const cloned = {};
+			for (const m in obj) if (obj.hasOwnProperty(m)) cloned[m] = obj[m];
 			return cloned;
 		},
 		copy: function copy(obj) {
@@ -117,26 +113,33 @@ var Kity = (function(exports) {
 			if (typeof obj === "function") return null;
 			return JSON.parse(JSON.stringify(obj));
 		},
-		queryPath: function(path, obj) {
-			var arr = path.split(".");
-			var i = 0, tmp = obj, l = arr.length;
+		queryPath(path, obj) {
+			const arr = path.split(".");
+			let i = 0;
+			let tmp = obj;
+			const l = arr.length;
 			while (i < l) if (arr[i] in tmp) {
 				tmp = tmp[arr[i]];
 				i++;
 				if (i >= l || tmp === void 0) return tmp;
 			} else return;
 		},
-		getValue: function(value, defaultValue) {
+		getValue(value, defaultValue) {
 			return value !== void 0 ? value : defaultValue;
 		},
 		flatten: function flatten(arr) {
-			var result = [], length = arr.length, i = 0;
+			let result = [];
+			const length = arr.length;
+			let i = 0;
 			for (; i < length; i++) if (arr[i] instanceof Array) result = result.concat(utils.flatten(arr[i]));
 			else result.push(arr[i]);
 			return result;
 		},
 		paralle: function paralle(v1, v2, op) {
-			var Class, index, name, value;
+			let Class;
+			let index;
+			let name;
+			let value;
 			if (v1 instanceof Array) {
 				value = [];
 				for (index = 0; index < v1.length; index++) value.push(utils.paralle(v1[index], v2[index], op));
@@ -172,7 +175,7 @@ var Kity = (function(exports) {
 		"RegExp",
 		"Object",
 		"Boolean"
-	], function(v) {
+	], (v) => {
 		utils["is" + v] = function typeCheck(obj) {
 			return Object.prototype.toString.apply(obj) == "[object " + v + "]";
 		};
@@ -315,7 +318,9 @@ var Kity = (function(exports) {
 	}
 	// src/core/browser.js
 	var browser = (function() {
-		var agent = navigator.userAgent.toLowerCase(), opera = window.opera, browser = {
+		const agent = navigator.userAgent.toLowerCase();
+		const opera = window.opera;
+		const browser = {
 			platform: (function(navigator) {
 				return {
 					win32: "Win",
@@ -336,14 +341,14 @@ var Kity = (function(exports) {
 		};
 		browser.ie = !browser.lb && /(msie\s|trident.*rv:)([\w.]+)/.test(agent);
 		browser.gecko = navigator.product == "Gecko" && !browser.webkit && !browser.opera && !browser.ie;
-		var version = 0;
+		let version = 0;
 		if (browser.ie) {
 			version = (agent.match(/(msie\s|trident.*rv:)([\w.]+)/)[2] || 0) * 1;
 			browser.ie11Compat = document.documentMode == 11;
 			browser.ie9Compat = document.documentMode == 9;
 		}
 		if (browser.gecko) {
-			var geckoRelease = agent.match(/rv:([\d.]+)/);
+			let geckoRelease = agent.match(/rv:([\d.]+)/);
 			if (geckoRelease) {
 				geckoRelease = geckoRelease[1].split(".");
 				version = geckoRelease[0] * 1e4 + (geckoRelease[1] || 0) * 100 + (geckoRelease[2] || 0) * 1;
@@ -362,8 +367,8 @@ var Kity = (function(exports) {
 	})();
 	// src/graphic/box.js
 	var Box$1 = createClass$1("Box", {
-		constructor: function(x, y, width, height) {
-			var box = arguments[0];
+		constructor(x, y, width, height) {
+			const box = arguments[0];
 			if (box && typeof box === "object") {
 				x = box.x;
 				y = box.y;
@@ -383,31 +388,31 @@ var Kity = (function(exports) {
 			this.cx = this.x + this.width / 2;
 			this.cy = this.y + this.height / 2;
 		},
-		getRangeX: function() {
+		getRangeX() {
 			return [this.left, this.right];
 		},
-		getRangeY: function() {
+		getRangeY() {
 			return [this.top, this.bottom];
 		},
-		merge: function(another) {
+		merge(another) {
 			if (this.isEmpty()) return new Box$1(another.x, another.y, another.width, another.height);
-			var left = Math.min(this.left, another.left), right = Math.max(this.right, another.right), top = Math.min(this.top, another.top), bottom = Math.max(this.bottom, another.bottom);
+			const left = Math.min(this.left, another.left), right = Math.max(this.right, another.right), top = Math.min(this.top, another.top), bottom = Math.max(this.bottom, another.bottom);
 			return new Box$1(left, top, right - left, bottom - top);
 		},
-		intersect: function(another) {
+		intersect(another) {
 			if (!(another instanceof Box$1)) another = new Box$1(another);
-			var left = Math.max(this.left, another.left), right = Math.min(this.right, another.right), top = Math.max(this.top, another.top), bottom = Math.min(this.bottom, another.bottom);
+			const left = Math.max(this.left, another.left), right = Math.min(this.right, another.right), top = Math.max(this.top, another.top), bottom = Math.min(this.bottom, another.bottom);
 			if (left > right || top > bottom) return new Box$1();
 			return new Box$1(left, top, right - left, bottom - top);
 		},
-		expand: function(top, right, bottom, left) {
+		expand(top, right, bottom, left) {
 			if (arguments.length < 1) return new Box$1(this);
 			if (arguments.length < 2) right = top;
 			if (arguments.length < 3) bottom = top;
 			if (arguments.length < 4) left = right;
 			return new Box$1(this.left - left, this.top - top, this.width + right + left, this.height + top + bottom);
 		},
-		valueOf: function() {
+		valueOf() {
 			return [
 				this.x,
 				this.y,
@@ -415,10 +420,10 @@ var Kity = (function(exports) {
 				this.height
 			];
 		},
-		toString: function() {
+		toString() {
 			return this.valueOf().join(" ");
 		},
-		isEmpty: function() {
+		isEmpty() {
 			return !this.width || !this.height;
 		}
 	});
@@ -434,28 +439,30 @@ var Kity = (function(exports) {
 		return this;
 	}
 	var container_default = createClass$1("Container", {
-		getItems: function() {
+		getItems() {
 			return this.items || (this.items = []);
 		},
-		getItem: function(index) {
+		getItem(index) {
 			return this.getItems()[index];
 		},
-		getFirstItem: function() {
+		getFirstItem() {
 			return this.getItem(0);
 		},
-		getLastItem: function() {
+		getLastItem() {
 			return this.getItem(this.getItems().length - 1);
 		},
-		indexOf: function(item) {
+		indexOf(item) {
 			return this.getItems().indexOf(item);
 		},
-		eachItem: function(fn) {
-			var items = this.getItems(), length = items.length, i = 0;
+		eachItem(fn) {
+			const items = this.getItems();
+			const length = items.length;
+			let i = 0;
 			for (; i < length; i++) fn.call(this, i, items[i]);
 			return this;
 		},
-		addItem: function(item, pos, noEvent) {
-			var items = this.getItems(), length = items.length;
+		addItem(item, pos, noEvent) {
+			const items = this.getItems(), length = items.length;
 			if (~items.indexOf(item)) return this;
 			if (!(pos >= 0 && pos < length)) pos = length;
 			items.splice(pos, 0, item);
@@ -467,23 +474,23 @@ var Kity = (function(exports) {
 			if (!noEvent) this.onContainerChanged("add", [item]);
 			return this;
 		},
-		addItems: function(items) {
-			for (var i = 0, l = items.length; i < l; i++) this.addItem(items[i], -1, true);
+		addItems(items) {
+			for (let i = 0, l = items.length; i < l; i++) this.addItem(items[i], -1, true);
 			this.onContainerChanged("add", items);
 			return this;
 		},
-		setItems: function(items) {
+		setItems(items) {
 			return this.clear().addItems(items);
 		},
-		appendItem: function(item) {
+		appendItem(item) {
 			return this.addItem(item);
 		},
-		prependItem: function(item) {
+		prependItem(item) {
 			return this.addItem(item, 0);
 		},
-		removeItem: function(pos, noEvent) {
+		removeItem(pos, noEvent) {
 			if (typeof pos !== "number") return this.removeItem(this.indexOf(pos));
-			var items = this.getItems(), item = items[pos];
+			const items = this.getItems(), item = items[pos];
 			if (item === void 0) return this;
 			items.splice(pos, 1);
 			if (item.container) delete item.container;
@@ -492,9 +499,9 @@ var Kity = (function(exports) {
 			if (!noEvent) this.onContainerChanged("remove", [item]);
 			return this;
 		},
-		clear: function() {
-			var removed = [];
-			var item;
+		clear() {
+			const removed = [];
+			let item;
 			while (item = this.getFirstItem()) {
 				removed.push(item);
 				this.removeItem(0, true);
@@ -502,53 +509,53 @@ var Kity = (function(exports) {
 			this.onContainerChanged("remove", removed);
 			return this;
 		},
-		onContainerChanged: function(_type, _items) {},
-		handleAdd: function(_item, _index) {},
-		handleRemove: function(_item, _index) {}
+		onContainerChanged(_type, _items) {},
+		handleAdd(_item, _index) {},
+		handleRemove(_item, _index) {}
 	});
 	// src/graphic/pointcontainer.js
 	var pointcontainer_default = createClass$1("PointContainer", {
 		base: container_default,
-		constructor: function() {
+		constructor() {
 			this.callBase();
 		},
-		addPoint: function(_point, _pos) {
-			return this.addItem.apply(this, arguments);
+		addPoint(...args) {
+			return this.addItem(...args);
 		},
-		prependPoint: function() {
-			return this.prependItem.apply(this, arguments);
+		prependPoint(...args) {
+			return this.prependItem(...args);
 		},
-		appendPoint: function() {
-			return this.appendItem.apply(this, arguments);
+		appendPoint(...args) {
+			return this.appendItem(...args);
 		},
-		removePoint: function(_pos) {
-			return this.removeItem.apply(this, arguments);
+		removePoint(...args) {
+			return this.removeItem(...args);
 		},
-		addPoints: function() {
-			return this.addItems.apply(this, arguments);
+		addPoints(...args) {
+			return this.addItems(...args);
 		},
-		setPoints: function() {
-			return this.setItems.apply(this, arguments);
+		setPoints(...args) {
+			return this.setItems(...args);
 		},
-		getPoint: function() {
-			return this.getItem.apply(this, arguments);
+		getPoint(...args) {
+			return this.getItem(...args);
 		},
-		getPoints: function() {
-			return this.getItems.apply(this, arguments);
+		getPoints(...args) {
+			return this.getItems(...args);
 		},
-		getFirstPoint: function() {
-			return this.getFirstItem.apply(this, arguments);
+		getFirstPoint(...args) {
+			return this.getFirstItem(...args);
 		},
-		getLastPoint: function() {
-			return this.getLastItem.apply(this, arguments);
+		getLastPoint(...args) {
+			return this.getLastItem(...args);
 		}
 	});
 	// src/graphic/svg.js
 	var doc = document;
 	var id = 0;
 	var svg = {
-		createNode: function(name) {
-			var node = doc.createElementNS(svg.ns, name);
+		createNode(name) {
+			const node = doc.createElementNS(svg.ns, name);
 			node.id = "kity_" + name + "_" + id++;
 			return node;
 		},
@@ -561,30 +568,30 @@ var Kity = (function(exports) {
 	};
 	// src/graphic/point.js
 	var Point$1 = createClass$1("Point", {
-		constructor: function(x, y) {
+		constructor(x, y) {
 			this.x = x || 0;
 			this.y = y || 0;
 		},
-		offset: function(dx, dy) {
+		offset(dx, dy) {
 			if (arguments.length == 1) {
 				dy = dx.y;
 				dx = dx.x;
 			}
 			return new Point$1(this.x + dx, this.y + dy);
 		},
-		valueOf: function() {
+		valueOf() {
 			return [this.x, this.y];
 		},
-		toString: function() {
+		toString() {
 			return this.valueOf().join(" ");
 		},
-		spof: function() {
+		spof() {
 			return new Point$1((this.x | 0) + .5, (this.y | 0) + .5);
 		},
-		round: function() {
+		round() {
 			return new Point$1(this.x | 0, this.y | 0);
 		},
-		isOrigin: function() {
+		isOrigin() {
 			return this.x === 0 && this.y === 0;
 		}
 	});
@@ -614,11 +621,11 @@ var Kity = (function(exports) {
 		return deg * Math.PI / 180;
 	}
 	var Matrix$1 = createClass$1("Matrix", {
-		constructor: function() {
-			if (arguments.length) this.setMatrix.apply(this, arguments);
+		constructor(...args) {
+			if (args.length) this.setMatrix(...args);
 			else this.setMatrix(1, 0, 0, 1, 0, 0);
 		},
-		translate: function(x, y) {
+		translate(x, y) {
 			this.m = mergeMatrixData(this.m, {
 				a: 1,
 				c: 0,
@@ -629,9 +636,9 @@ var Kity = (function(exports) {
 			});
 			return this;
 		},
-		rotate: function(deg) {
-			var rad = d2r(deg);
-			var sin = Math.sin(rad), cos = Math.cos(rad);
+		rotate(deg) {
+			const rad = d2r(deg);
+			const sin = Math.sin(rad), cos = Math.cos(rad);
 			this.m = mergeMatrixData(this.m, {
 				a: cos,
 				c: -sin,
@@ -642,7 +649,7 @@ var Kity = (function(exports) {
 			});
 			return this;
 		},
-		scale: function(sx, sy) {
+		scale(sx, sy) {
 			if (sy === void 0) sy = sx;
 			this.m = mergeMatrixData(this.m, {
 				a: sx,
@@ -654,9 +661,9 @@ var Kity = (function(exports) {
 			});
 			return this;
 		},
-		skew: function(degX, degY) {
+		skew(degX, degY) {
 			if (degY === void 0) degY = degX;
-			var tx = Math.tan(d2r(degX)), ty = Math.tan(d2r(degY));
+			const tx = Math.tan(d2r(degX)), ty = Math.tan(d2r(degY));
 			this.m = mergeMatrixData(this.m, {
 				a: 1,
 				c: tx,
@@ -667,12 +674,13 @@ var Kity = (function(exports) {
 			});
 			return this;
 		},
-		inverse: function() {
-			var m = this.m, a = m.a, b = m.b, c = m.c, d = m.d, e = m.e, f = m.f, k = a * d - b * c;
+		inverse() {
+			const { a, b, c, d, e, f } = this.m;
+			const k = a * d - b * c;
 			return new Matrix$1(d / k, -b / k, -c / k, a / k, (c * f - e * d) / k, (b * e - a * f) / k);
 		},
-		setMatrix: function(a, b, c, d, e, f) {
-			if (arguments.length === 1) this.m = utils.clone(arguments[0]);
+		setMatrix(a, b, c, d, e, f) {
+			if (arguments.length === 1) this.m = utils.clone(a);
 			else this.m = {
 				a,
 				b,
@@ -683,27 +691,27 @@ var Kity = (function(exports) {
 			};
 			return this;
 		},
-		getMatrix: function() {
+		getMatrix() {
 			return utils.clone(this.m);
 		},
-		getTranslate: function() {
-			var m = this.m;
+		getTranslate() {
+			const m = this.m;
 			return {
 				x: m.e / m.a,
 				y: m.f / m.d
 			};
 		},
-		mergeMatrix: function(matrix) {
+		mergeMatrix(matrix) {
 			return new Matrix$1(mergeMatrixData(this.m, matrix.m));
 		},
-		merge: function(matrix) {
+		merge(matrix) {
 			return this.mergeMatrix(matrix);
 		},
-		toString: function() {
+		toString() {
 			return this.valueOf().join(" ");
 		},
-		valueOf: function() {
-			var m = this.m;
+		valueOf() {
+			const m = this.m;
 			return [
 				m.a,
 				m.b,
@@ -713,23 +721,23 @@ var Kity = (function(exports) {
 				m.f
 			];
 		},
-		equals: function(matrix) {
-			var m1 = this.m, m2 = matrix.m;
+		equals(matrix) {
+			const m1 = this.m, m2 = matrix.m;
 			return m1.a == m2.a && m1.b == m2.b && m1.c == m2.c && m1.d == m2.d && m1.e == m2.e && m1.f == m2.f;
 		},
-		transformPoint: function() {
-			return Matrix$1.transformPoint.apply(null, [].slice.call(arguments).concat([this.m]));
+		transformPoint(...point) {
+			return Matrix$1.transformPoint(...point, this.m);
 		},
-		transformBox: function(box) {
+		transformBox(box) {
 			return Matrix$1.transformBox(box, this.m);
 		},
-		clone: function() {
+		clone() {
 			return new Matrix$1(this.m);
 		}
 	});
 	Matrix$1.parse = function(str) {
-		var match;
-		var f = parseFloat;
+		let match;
+		const f = parseFloat;
 		if (str instanceof Array) return new Matrix$1({
 			a: str[0],
 			b: str[1],
@@ -739,7 +747,7 @@ var Kity = (function(exports) {
 			f: str[5]
 		});
 		if (match = mPattern.exec(str)) {
-			var values = match[1].split(",");
+			let values = match[1].split(",");
 			if (values.length != 6) values = match[1].split(" ");
 			return new Matrix$1({
 				a: f(values[0]),
@@ -761,14 +769,19 @@ var Kity = (function(exports) {
 		return new Point$1(m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f);
 	};
 	Matrix$1.transformBox = function(box, matrix) {
-		var xMin = Number.MAX_VALUE, xMax = -Number.MAX_VALUE, yMin = Number.MAX_VALUE, yMax = -Number.MAX_VALUE;
-		var bps = [
+		let xMin = Number.MAX_VALUE;
+		let xMax = -Number.MAX_VALUE;
+		let yMin = Number.MAX_VALUE;
+		let yMax = -Number.MAX_VALUE;
+		const bps = [
 			[box.x, box.y],
 			[box.x + box.width, box.y],
 			[box.x, box.y + box.height],
 			[box.x + box.width, box.y + box.height]
 		];
-		var bp, rp, rps = [];
+		let bp;
+		let rp;
+		const rps = [];
 		while (bp = bps.pop()) {
 			rp = Matrix$1.transformPoint(bp[0], bp[1], matrix);
 			rps.push(rp);
@@ -787,7 +800,7 @@ var Kity = (function(exports) {
 		return box;
 	};
 	Matrix$1.getCTM = function(target, refer) {
-		var ctm = {
+		let ctm = {
 			a: 1,
 			b: 0,
 			c: 0,
@@ -795,10 +808,10 @@ var Kity = (function(exports) {
 			e: 0,
 			f: 0
 		};
-		var node = target.shapeNode || target.node;
+		const node = target.shapeNode || target.node;
 		refer = refer || "parent";
 		function getTransformToElement(target, source) {
-			var matrix;
+			let matrix;
 			try {
 				matrix = source.getScreenCTM().inverse();
 			} catch {
@@ -827,8 +840,8 @@ var Kity = (function(exports) {
 	};
 	// src/graphic/shapeevent.js
 	var shapeevent_default = createClass$1("ShapeEvent", {
-		constructor: function(event) {
-			var target = null;
+		constructor(event) {
+			let target = null;
 			if (!utils.isObject(event.target)) {
 				this.type = event.type;
 				target = event.target;
@@ -838,8 +851,8 @@ var Kity = (function(exports) {
 				if (event._kityParam) utils.extend(this, event._kityParam);
 			} else utils.extend(this, event);
 		},
-		preventDefault: function() {
-			var evt = this.originEvent;
+		preventDefault() {
+			const evt = this.originEvent;
 			if (!evt) return true;
 			if (evt.preventDefault) {
 				evt.preventDefault();
@@ -849,17 +862,17 @@ var Kity = (function(exports) {
 				return true;
 			}
 		},
-		getPosition: function(refer, touchIndex) {
+		getPosition(refer, touchIndex) {
 			if (!this.originEvent) return null;
-			var eventClient = this.originEvent.touches ? this.originEvent.touches[touchIndex || 0] : this.originEvent;
-			var target = this.targetShape;
-			var targetNode = target.shapeNode || target.node;
-			var pScreen = new Point$1(eventClient && eventClient.clientX || 0, eventClient && eventClient.clientY || 0);
-			var pTarget = Matrix$1.transformPoint(pScreen, targetNode.getScreenCTM().inverse());
+			const eventClient = this.originEvent.touches ? this.originEvent.touches[touchIndex || 0] : this.originEvent;
+			const target = this.targetShape;
+			const targetNode = target.shapeNode || target.node;
+			const pScreen = new Point$1(eventClient && eventClient.clientX || 0, eventClient && eventClient.clientY || 0);
+			const pTarget = Matrix$1.transformPoint(pScreen, targetNode.getScreenCTM().inverse());
 			return Matrix$1.getCTM(target, refer || "view").transformPoint(pTarget);
 		},
-		stopPropagation: function() {
-			var evt = this.originEvent;
+		stopPropagation() {
+			const evt = this.originEvent;
 			if (!evt) return true;
 			if (evt.stopPropagation) evt.stopPropagation();
 			else evt.cancelBubble = false;
@@ -892,13 +905,13 @@ var Kity = (function(exports) {
 		return this;
 	}
 	function listen(node, type, handler, isOnce) {
-		var eid = this._EVNET_UID, targetObject = this;
+		const eid = this._EVNET_UID, targetObject = this;
 		if (!INNER_HANDLER_CACHE[eid]) INNER_HANDLER_CACHE[eid] = {};
 		if (!INNER_HANDLER_CACHE[eid][type]) INNER_HANDLER_CACHE[eid][type] = function kityEventHandler(e) {
 			e = new shapeevent_default(e || window.event);
-			utils.each((USER_HANDLER_CACHE[eid][type] || []).slice(), function executeKityEvent(entry) {
+			utils.each((USER_HANDLER_CACHE[eid][type] || []).slice(), (entry) => {
 				var _USER_HANDLER_CACHE$e2;
-				var result;
+				let result;
 				if ((_USER_HANDLER_CACHE$e2 = USER_HANDLER_CACHE[eid][type]) === null || _USER_HANDLER_CACHE$e2 === void 0 ? void 0 : _USER_HANDLER_CACHE$e2.includes(entry)) {
 					if (entry.once) _removeEvent.call(targetObject, type, entry);
 					result = entry.handler.call(targetObject, e);
@@ -928,8 +941,9 @@ var Kity = (function(exports) {
 		else node.detachEvent(type, handler);
 	}
 	function sendMessage(messageObj, type, msg) {
-		var event = null, handler = null;
-		var handlers = INNER_HANDLER_CACHE[messageObj._EVNET_UID];
+		let event = null;
+		let handler = null;
+		const handlers = INNER_HANDLER_CACHE[messageObj._EVNET_UID];
 		if (!handlers) return;
 		handler = handlers[type];
 		if (!handler) return;
@@ -940,54 +954,54 @@ var Kity = (function(exports) {
 		handler.call(messageObj, event);
 	}
 	var eventhandler_default = createClass$1("EventHandler", {
-		constructor: function() {
+		constructor() {
 			this._EVNET_UID = ++guid;
 		},
-		addEventListener: function(type, handler) {
+		addEventListener(type, handler) {
 			return _addEvent.call(this, type, handler, false);
 		},
-		addOnceEventListener: function(type, handler) {
+		addOnceEventListener(type, handler) {
 			return _addEvent.call(this, type, handler, true);
 		},
-		removeEventListener: function(type, handler) {
+		removeEventListener(type, handler) {
 			return _removeEvent.call(this, type, handler);
 		},
-		on: function(_type, _handler) {
-			return this.addEventListener.apply(this, arguments);
+		on(...args) {
+			return this.addEventListener(...args);
 		},
-		once: function(_type, _handler) {
-			return this.addOnceEventListener.apply(this, arguments);
+		once(...args) {
+			return this.addOnceEventListener(...args);
 		},
-		off: function() {
-			return this.removeEventListener.apply(this, arguments);
+		off(...args) {
+			return this.removeEventListener(...args);
 		},
-		fire: function(_type, _params) {
-			return this.trigger.apply(this, arguments);
+		fire(...args) {
+			return this.trigger(...args);
 		},
-		trigger: function(type, params) {
+		trigger(type, params) {
 			sendMessage(this, type, params);
 			return this;
 		}
 	});
 	// src/graphic/styled.js
 	var ClassList = createClass$1("ClassList", {
-		constructor: function(node) {
+		constructor(node) {
 			this._node = node;
 			this._list = node.className.toString().split(" ");
 		},
-		_update: function() {
+		_update() {
 			this._node.className = this._list.join(" ");
 		},
-		add: function(name) {
+		add(name) {
 			this._list.push(name);
 			this._update();
 		},
-		remove: function(name) {
-			var index = this._list.indexOf(name);
+		remove(name) {
+			const index = this._list.indexOf(name);
 			if (~index) this._list.splice(index, 1);
 			this._update();
 		},
-		contains: function(name) {
+		contains(name) {
 			return !!~this._list.indexOf(name);
 		}
 	});
@@ -996,50 +1010,47 @@ var Kity = (function(exports) {
 		return node.classList;
 	}
 	var styled_default = createClass$1("Styled", {
-		addClass: function(name) {
+		addClass(name) {
 			getClassList(this.node).add(name);
 			return this;
 		},
-		removeClass: function(name) {
+		removeClass(name) {
 			getClassList(this.node).remove(name);
 			return this;
 		},
-		hasClass: function(name) {
+		hasClass(name) {
 			return getClassList(this.node).contains(name);
 		},
-		setStyle: function(styles) {
+		setStyle(styles) {
 			if (arguments.length == 2) {
 				this.node.style[arguments[0]] = arguments[1];
 				return this;
 			}
-			for (var name in styles) if (styles.hasOwnProperty(name)) this.node.style[name] = styles[name];
-			return this;
-		}
-	});
-	// src/graphic/data.js
-	var data_default = createClass$1("Data", {
-		constructor: function() {
-			this._data = {};
-		},
-		setData: function(name, value) {
-			this._data[name] = value;
-			return this;
-		},
-		getData: function(name) {
-			return this._data[name];
-		},
-		removeData: function(name) {
-			delete this._data[name];
+			for (const name in styles) if (styles.hasOwnProperty(name)) this.node.style[name] = styles[name];
 			return this;
 		}
 	});
 	// src/graphic/shape.js
-	var slice$1 = Array.prototype.slice;
 	var Shape$1 = createClass$1("Shape", {
 		mixins: [
 			eventhandler_default,
 			styled_default,
-			data_default
+			createClass$1("Data", {
+				constructor() {
+					this._data = {};
+				},
+				setData(name, value) {
+					this._data[name] = value;
+					return this;
+				},
+				getData(name) {
+					return this._data[name];
+				},
+				removeData(name) {
+					delete this._data[name];
+					return this;
+				}
+			})
 		],
 		constructor: function Shape(tagName) {
 			this.node = svg.createNode(tagName);
@@ -1052,18 +1063,18 @@ var Kity = (function(exports) {
 			};
 			this.callMixin();
 		},
-		getId: function() {
+		getId() {
 			return this.node.id;
 		},
-		setId: function(id) {
+		setId(id) {
 			this.node.id = id;
 			return this;
 		},
-		getNode: function() {
+		getNode() {
 			return this.node;
 		},
-		getBoundaryBox: function() {
-			var box;
+		getBoundaryBox() {
+			let box;
 			try {
 				box = this.node.getBBox();
 			} catch {
@@ -1076,50 +1087,50 @@ var Kity = (function(exports) {
 			}
 			return new Box$1(box);
 		},
-		getRenderBox: function(refer) {
-			var box = this.getBoundaryBox();
+		getRenderBox(refer) {
+			const box = this.getBoundaryBox();
 			return this.getTransform(refer).transformBox(box);
 		},
-		getWidth: function() {
+		getWidth() {
 			return this.getRenderBox().width;
 		},
-		getHeight: function() {
+		getHeight() {
 			return this.getRenderBox().height;
 		},
-		getSize: function() {
-			var box = this.getRenderBox();
+		getSize() {
+			const box = this.getRenderBox();
 			delete box.x;
 			delete box.y;
 			return box;
 		},
-		setOpacity: function(value) {
+		setOpacity(value) {
 			this.node.setAttribute("opacity", value);
 			return this;
 		},
-		getOpacity: function() {
-			var opacity = this.node.getAttribute("opacity");
+		getOpacity() {
+			const opacity = this.node.getAttribute("opacity");
 			return opacity ? +opacity : 1;
 		},
-		setVisible: function(value) {
+		setVisible(value) {
 			if (value) this.node.removeAttribute("display");
 			else this.node.setAttribute("display", "none");
 			return this;
 		},
-		getVisible: function() {
+		getVisible() {
 			this.node.getAttribute("display");
 		},
-		hasAncestor: function(node) {
-			var parent = this.container;
+		hasAncestor(node) {
+			let parent = this.container;
 			while (parent) {
 				if (parent === node) return true;
 				parent = parent.container;
 			}
 			return false;
 		},
-		getTransform: function(refer) {
+		getTransform(refer) {
 			return Matrix$1.getCTM(this, refer);
 		},
-		clearTransform: function() {
+		clearTransform() {
 			this.node.removeAttribute("transform");
 			this.transform = {
 				translate: null,
@@ -1130,8 +1141,8 @@ var Kity = (function(exports) {
 			this.trigger("shapeupdate", { type: "transform" });
 			return this;
 		},
-		_applyTransform: function() {
-			var t = this.transform, result = [];
+		_applyTransform() {
+			const t = this.transform, result = [];
 			if (t.translate) result.push([
 				"translate(",
 				t.translate,
@@ -1155,46 +1166,46 @@ var Kity = (function(exports) {
 			this.node.setAttribute("transform", utils.flatten(result).join(" "));
 			return this;
 		},
-		setMatrix: function(m) {
+		setMatrix(m) {
 			this.transform.matrix = m;
 			return this._applyTransform();
 		},
-		setTranslate: function(t) {
-			this.transform.translate = t !== null && slice$1.call(arguments) || null;
+		setTranslate(...translation) {
+			this.transform.translate = translation[0] === null ? null : translation;
 			return this._applyTransform();
 		},
-		setRotate: function(r) {
-			this.transform.rotate = r !== null && slice$1.call(arguments) || null;
+		setRotate(...rotation) {
+			this.transform.rotate = rotation[0] === null ? null : rotation;
 			return this._applyTransform();
 		},
-		setScale: function(s) {
-			this.transform.scale = s !== null && slice$1.call(arguments) || null;
+		setScale(...scale) {
+			this.transform.scale = scale[0] === null ? null : scale;
 			return this._applyTransform();
 		},
-		translate: function(dx, dy) {
-			var m = this.transform.matrix || new Matrix$1();
+		translate(dx, dy) {
+			const m = this.transform.matrix || new Matrix$1();
 			if (dy === void 0) dy = 0;
 			this.transform.matrix = m.translate(dx, dy);
 			return this._applyTransform();
 		},
-		rotate: function(deg) {
-			var m = this.transform.matrix || new Matrix$1();
+		rotate(deg) {
+			const m = this.transform.matrix || new Matrix$1();
 			this.transform.matrix = m.rotate(deg);
 			return this._applyTransform();
 		},
-		scale: function(sx, sy) {
-			var m = this.transform.matrix || new Matrix$1();
+		scale(sx, sy) {
+			const m = this.transform.matrix || new Matrix$1();
 			if (sy === void 0) sy = sx;
 			this.transform.matrix = m.scale(sx, sy);
 			return this._applyTransform();
 		},
-		skew: function(sx, sy) {
-			var m = this.transform.matrix || new Matrix$1();
+		skew(sx, sy) {
+			const m = this.transform.matrix || new Matrix$1();
 			if (sy === void 0) sy = sx;
 			this.transform.matrix = m.skew(sx, sy);
 			return this._applyTransform();
 		},
-		stroke: function(pen, width) {
+		stroke(pen, width) {
 			if (pen && pen.stroke) pen.stroke(this);
 			else if (pen) {
 				this.node.setAttribute("stroke", pen.toString());
@@ -1202,81 +1213,81 @@ var Kity = (function(exports) {
 			} else if (pen === null) this.node.removeAttribute("stroe");
 			return this;
 		},
-		fill: function(brush) {
+		fill(brush) {
 			if (brush) this.node.setAttribute("fill", brush.toString());
 			if (brush === null) this.node.removeAttribute("fill");
 			return this;
 		},
-		setAttr: function(a, v) {
-			var me = this;
-			if (utils.isObject(a)) utils.each(a, function(val, key) {
+		setAttr(a, v) {
+			const me = this;
+			if (utils.isObject(a)) utils.each(a, (val, key) => {
 				me.setAttr(key, val);
 			});
 			if (v === void 0 || v === null || v === "") this.node.removeAttribute(a);
 			else this.node.setAttribute(a, v);
 			return this;
 		},
-		getAttr: function(a) {
+		getAttr(a) {
 			return this.node.getAttribute(a);
 		}
 	});
 	// src/graphic/vector.js
 	var Vector$1 = createClass$1("Vector", {
 		base: Point$1,
-		constructor: function(x, y) {
+		constructor(x, y) {
 			this.callBase(x, y);
 		},
-		square: function() {
+		square() {
 			return this.x * this.x + this.y * this.y;
 		},
-		length: function() {
+		length() {
 			return Math.sqrt(this.square());
 		},
-		add: function(q) {
+		add(q) {
 			return new Vector$1(this.x + q.x, this.y + q.y);
 		},
-		minus: function(q) {
+		minus(q) {
 			return new Vector$1(this.x - q.x, this.y - q.y);
 		},
-		dot: function(q) {
+		dot(q) {
 			return this.x * q.x + this.y * q.y;
 		},
-		project: function(q) {
+		project(q) {
 			return q.multipy(this.dot(q) / q.square());
 		},
-		normalize: function(length) {
+		normalize(length) {
 			if (length === void 0) length = 1;
 			return this.multipy(length / this.length());
 		},
-		multipy: function(scale) {
+		multipy(scale) {
 			return new Vector$1(this.x * scale, this.y * scale);
 		},
-		rotate: function(angle, unit) {
+		rotate(angle, unit) {
 			if (unit == "rad") angle = angle / Math.PI * 180;
-			var p = new Matrix$1().rotate(angle).transformPoint(this);
+			const p = new Matrix$1().rotate(angle).transformPoint(this);
 			return new Vector$1(p.x, p.y);
 		},
-		vertical: function() {
+		vertical() {
 			return new Vector$1(this.y, -this.x);
 		},
-		reverse: function() {
+		reverse() {
 			return this.multipy(-1);
 		},
-		getAngle: function() {
-			var length = this.length();
+		getAngle() {
+			const length = this.length();
 			if (length === 0) return 0;
-			var rad = Math.acos(this.x / length);
+			const rad = Math.acos(this.x / length);
 			return (this.y > 0 ? 1 : -1) * 180 * rad / Math.PI;
 		}
 	});
 	Vector$1.fromPoints = function(p1, p2) {
 		return new Vector$1(p2.x - p1.x, p2.y - p1.y);
 	};
-	Vector$1.fromPolar = function() {
-		var p = Point$1.fromPolar.apply(Point$1, arguments);
+	Vector$1.fromPolar = function(...args) {
+		const p = Point$1.fromPolar(...args);
 		return new Vector$1(p.x, p.y);
 	};
-	extendClass$1(Point$1, { asVector: function() {
+	extendClass$1(Point$1, { asVector() {
 		return new Vector$1(this.x, this.y);
 	} });
 	// src/graphic/geometry.js
@@ -1296,8 +1307,12 @@ var Kity = (function(exports) {
 		z: 0
 	};
 	function pathClone(path) {
-		var result = [], i = 0, j, segment, segmentCopy;
-		for (; i < path.length; i++) {
+		let i;
+		let j;
+		let segment;
+		let segmentCopy;
+		const result = [];
+		for (i = 0; i < path.length; i++) {
 			segment = path[i];
 			result.push(segmentCopy = []);
 			for (j = 0; j < segment.length; j++) segmentCopy.push(segment[j]);
@@ -1309,10 +1324,10 @@ var Kity = (function(exports) {
 	}
 	function cacher(f, scope, postprocessor) {
 		function repush(array, item) {
-			for (var i = 0, ii = array.length; i < ii; i++) if (array[i] === item) return array.push(array.splice(i, 1)[0]);
+			for (let i = 0, ii = array.length; i < ii; i++) if (array[i] === item) return array.push(array.splice(i, 1)[0]);
 		}
-		function newf() {
-			var arg = Array.prototype.slice.call(arguments, 0), args = arg.join("␀"), cache = newf.cache = newf.cache || {}, count = newf.count = newf.count || [];
+		function newf(...arg) {
+			const args = arg.join("␀"), cache = newf.cache = newf.cache || {}, count = newf.count = newf.count || [];
 			if (cache.hasOwnProperty(args)) {
 				repush(count, args);
 				return postprocessor ? postprocessor(cache[args]) : cache[args];
@@ -1332,11 +1347,12 @@ var Kity = (function(exports) {
 			return pathSegment.join(",").replace(/,?([achlmqrstvxz]),?/gi, "$1");
 		}
 	};
-	g$1.parsePathString = cacher(function(pathString) {
-		var data = [];
-		pathString.replace(pathCommand, function(a, b, c) {
-			var params = [], name = b.toLowerCase();
-			c.replace(pathValues, function(a, b) {
+	g$1.parsePathString = cacher((pathString) => {
+		const data = [];
+		pathString.replace(pathCommand, (a, b, c) => {
+			const params = [];
+			let name = b.toLowerCase();
+			c.replace(pathValues, (a, b) => {
 				if (b) params.push(+b);
 			});
 			if (name == "m" && params.length > 2) {
@@ -1354,10 +1370,22 @@ var Kity = (function(exports) {
 		data.toString = g$1.pathToString;
 		return data;
 	});
-	g$1.pathToAbsolute = cacher(function(path) {
-		var pathArray = path.isUniform ? path : g$1.parsePathString(g$1.pathToString(path));
-		var res = [], x = 0, y = 0, mx = 0, my = 0, start = 0;
-		var r, pa, i, j, k, ii, jj, kk;
+	g$1.pathToAbsolute = cacher((path) => {
+		const pathArray = path.isUniform ? path : g$1.parsePathString(g$1.pathToString(path));
+		const res = [];
+		let x = 0;
+		let y = 0;
+		let mx = 0;
+		let my = 0;
+		let start = 0;
+		let r;
+		let pa;
+		let i;
+		let j;
+		let k;
+		let ii;
+		let jj;
+		let kk;
 		if (pathArray[0][0] == "M") {
 			x = +pathArray[0][1];
 			y = +pathArray[0][2];
@@ -1424,13 +1452,36 @@ var Kity = (function(exports) {
 		return res;
 	});
 	function a2c(x1, y1, rx, ry, angle, laf, sf, x2, y2, recursive) {
-		var math = Math, PI = math.PI, abs = Math.abs, _120 = PI * 120 / 180, rad = PI / 180 * (+angle || 0), res = [], xy, rotate = function(x, y, rad) {
+		const math = Math;
+		const PI = math.PI;
+		const abs = Math.abs;
+		const _120 = PI * 120 / 180;
+		const rad = PI / 180 * (+angle || 0);
+		let res = [];
+		let xy;
+		const rotate = function(x, y, rad) {
 			return {
 				x: x * math.cos(rad) - y * math.sin(rad),
 				y: x * math.sin(rad) + y * math.cos(rad)
 			};
 		};
-		var h, x, y, rx2, ry2, k, cx, cy, f1, f2, df, f2old, x2old, y2old, c1, s1, c2, s2, t, hx, hy, m1, m2, m3, m4, newres, i, ii;
+		let h;
+		let x;
+		let y;
+		let rx2;
+		let ry2;
+		let k;
+		let cx;
+		let cy;
+		let f1;
+		let f2;
+		let df;
+		let f2old;
+		let x2old;
+		let y2old;
+		let newres;
+		let i;
+		let ii;
 		if (!recursive) {
 			xy = rotate(x1, y1, -rad);
 			x1 = xy.x;
@@ -1481,17 +1532,17 @@ var Kity = (function(exports) {
 			]);
 		}
 		df = f2 - f1;
-		c1 = math.cos(f1);
-		s1 = math.sin(f1);
-		c2 = math.cos(f2);
-		s2 = math.sin(f2);
-		t = math.tan(df / 4);
-		hx = 4 / 3 * rx * t;
-		hy = 4 / 3 * ry * t;
-		m1 = [x1, y1];
-		m2 = [x1 + hx * s1, y1 - hy * c1];
-		m3 = [x2 + hx * s2, y2 - hy * c2];
-		m4 = [x2, y2];
+		const c1 = math.cos(f1);
+		const s1 = math.sin(f1);
+		const c2 = math.cos(f2);
+		const s2 = math.sin(f2);
+		const t = math.tan(df / 4);
+		const hx = 4 / 3 * rx * t;
+		const hy = 4 / 3 * ry * t;
+		const m1 = [x1, y1];
+		const m2 = [x1 + hx * s1, y1 - hy * c1];
+		const m3 = [x2 + hx * s2, y2 - hy * c2];
+		const m4 = [x2, y2];
 		m2[0] = 2 * m1[0] - m2[0];
 		m2[1] = 2 * m1[1] - m2[1];
 		if (recursive) return [
@@ -1511,7 +1562,7 @@ var Kity = (function(exports) {
 		}
 	}
 	function q2c(x1, y1, ax, ay, x2, y2) {
-		var _13 = 1 / 3, _23 = 2 / 3;
+		const _13 = 1 / 3, _23 = 2 / 3;
 		return [
 			_13 * x1 + _23 * ax,
 			_13 * y1 + _23 * ay,
@@ -1521,11 +1572,20 @@ var Kity = (function(exports) {
 			y2
 		];
 	}
-	g$1.pathToCurve = cacher(function(path) {
-		var i, j, command, param;
-		var initPoint, currentPoint, endPoint, shouldClose, lastControlPoint, aussumedControlPoint;
-		var controlPoint1, controlPoint2;
-		var res = [];
+	g$1.pathToCurve = cacher((path) => {
+		let i;
+		let j;
+		let command;
+		let param;
+		let initPoint;
+		let currentPoint;
+		let endPoint;
+		let shouldClose;
+		let lastControlPoint;
+		let aussumedControlPoint;
+		let controlPoint1;
+		let controlPoint2;
+		const res = [];
 		if (!path.isAbsolute) path = g$1.pathToAbsolute(path);
 		for (i = 0; i < path.length; i++) {
 			command = path[i][0];
@@ -1605,7 +1665,7 @@ var Kity = (function(exports) {
 				return p + t * (q - p);
 			};
 		}
-		var _ = __(t || .5), ba = bezierArray, ax = ba[0], ay = ba[1], bx = ba[2], by = ba[3], cx = ba[4], cy = ba[5], dx = ba[6], dy = ba[7], ex = _(ax, bx), ey = _(ay, by), fx = _(bx, cx), fy = _(by, cy), gx = _(cx, dx), gy = _(cy, dy), hx = _(ex, fx), hy = _(ey, fy), jx = _(fx, gx), jy = _(fy, gy), kx = _(hx, jx), ky = _(hy, jy);
+		const _ = __(t || .5), ba = bezierArray, ax = ba[0], ay = ba[1], bx = ba[2], by = ba[3], cx = ba[4], cy = ba[5], dx = ba[6], dy = ba[7], ex = _(ax, bx), ey = _(ay, by), fx = _(bx, cx), fy = _(by, cy), gx = _(cx, dx), gy = _(cy, dy), hx = _(ex, fx), hy = _(ey, fy), jx = _(fx, gx), jy = _(fy, gy), kx = _(hx, jx), ky = _(hy, jy);
 		return [[
 			ax,
 			ay,
@@ -1628,41 +1688,45 @@ var Kity = (function(exports) {
 	}
 	g$1.cutBezier = cacher(cutBezier);
 	g$1.subBezier = function(bezierArray, t, t0) {
-		var b2t = cutBezier(bezierArray, t)[0];
+		const b2t = cutBezier(bezierArray, t)[0];
 		return t0 ? cutBezier(b2t, t0 / t)[1] : b2t;
 	};
 	g$1.pointAtBezier = function(bezierArray, t) {
-		var b2t = cutBezier(bezierArray, t)[0];
-		var p = Point$1.parse(b2t.slice(6)), c = Point$1.parse(b2t.slice(4, 2)), v = Vector$1.fromPoints(c, p);
+		const b2t = cutBezier(bezierArray, t)[0];
+		const p = Point$1.parse(b2t.slice(6)), c = Point$1.parse(b2t.slice(4, 2)), v = Vector$1.fromPoints(c, p);
 		if (t === 0) p.tan = g$1.pointAtBezier(bezierArray, .01).tan;
 		else p.tan = v.normalize();
 		return p;
 	};
-	g$1.bezierLength = cacher(function bezierLength(bezierArray) {
+	g$1.bezierLength = cacher((bezierArray) => {
 		function f(x) {
-			var m = c0 * Math.pow(x, 4) + c1 * Math.pow(x, 3) + c2 * Math.pow(x, 2) + c3 * x + c4;
+			let m = c0 * Math.pow(x, 4) + c1 * Math.pow(x, 3) + c2 * Math.pow(x, 2) + c3 * x + c4;
 			if (m < 0) m = 0;
 			return Math.pow(m, .5);
 		}
-		var arr = bezierArray;
-		var cx0, cx1, cx2;
-		var cy0, cy1, cy2;
-		var c0, c1, c2, c3, c4;
-		cx0 = -3 * arr[0] + 9 * arr[2] - 9 * arr[4] + 3 * arr[6];
-		cx1 = 6 * arr[0] - 12 * arr[2] + 6 * arr[4];
-		cx2 = -3 * arr[0] + 3 * arr[2];
-		cy0 = -3 * arr[1] + 9 * arr[3] - 9 * arr[5] + 3 * arr[7];
-		cy1 = 6 * arr[1] - 12 * arr[3] + 6 * arr[5];
-		cy2 = -3 * arr[1] + 3 * arr[3];
-		c0 = Math.pow(cx0, 2) + Math.pow(cy0, 2);
-		c1 = 2 * (cx0 * cx1 + cy0 * cy1);
-		c2 = 2 * (cx0 * cx2 + cy0 * cy2) + Math.pow(cx1, 2) + Math.pow(cy1, 2);
-		c3 = 2 * (cx1 * cx2 + cy1 * cy2);
-		c4 = Math.pow(cx2, 2) + Math.pow(cy2, 2);
+		const arr = bezierArray;
+		const cx0 = -3 * arr[0] + 9 * arr[2] - 9 * arr[4] + 3 * arr[6];
+		const cx1 = 6 * arr[0] - 12 * arr[2] + 6 * arr[4];
+		const cx2 = -3 * arr[0] + 3 * arr[2];
+		const cy0 = -3 * arr[1] + 9 * arr[3] - 9 * arr[5] + 3 * arr[7];
+		const cy1 = 6 * arr[1] - 12 * arr[3] + 6 * arr[5];
+		const cy2 = -3 * arr[1] + 3 * arr[3];
+		const c0 = Math.pow(cx0, 2) + Math.pow(cy0, 2);
+		const c1 = 2 * (cx0 * cx1 + cy0 * cy1);
+		const c2 = 2 * (cx0 * cx2 + cy0 * cy2) + Math.pow(cx1, 2) + Math.pow(cy1, 2);
+		const c3 = 2 * (cx1 * cx2 + cy1 * cy2);
+		const c4 = Math.pow(cx2, 2) + Math.pow(cy2, 2);
 		return (f(0) + f(1) + 4 * (f(.125) + f(.375) + f(.625) + f(.875)) + 2 * (f(.25) + f(.5) + f(.75))) / 24;
 	});
-	var getBezierPathSegmentRanges = cacher(function(pathSegment) {
-		var i, ii, segment, position, bezierLength, segmentRanges = [], totalLength = 0;
+	var getBezierPathSegmentRanges = cacher((pathSegment) => {
+		let i;
+		let ii;
+		let segment;
+		let position;
+		let bezierLength;
+		let totalLength;
+		const segmentRanges = [];
+		totalLength = 0;
 		for (i = 0, ii = pathSegment.length; i < ii; i++) {
 			segment = pathSegment[i];
 			if (segment[0] == "M") {
@@ -1683,7 +1747,7 @@ var Kity = (function(exports) {
 		return segmentRanges;
 	});
 	g$1.subPath = function(path, t1, t0) {
-		var dt;
+		let dt;
 		t0 = t0 || 0;
 		dt = t1 - t0;
 		dt = dt - (dt | 0);
@@ -1691,13 +1755,19 @@ var Kity = (function(exports) {
 		t1 = t0 + dt;
 		if (t1 > 1) return g$1.subPath(path, 1, t0).concat(g$1.subPath(path, t1 - 1));
 		if (!path.isCurve) path = g$1.pathToCurve(path);
-		var segmentRanges = getBezierPathSegmentRanges(path);
-		var totalLength = segmentRanges.totalLength;
-		var t1Length = totalLength * t1, t0Length = totalLength * (t0 || 0);
-		var subPath = [];
-		var i, ii, a, b, d;
-		var position;
-		var bezier, subBezier, stared;
+		const segmentRanges = getBezierPathSegmentRanges(path);
+		const totalLength = segmentRanges.totalLength;
+		const t1Length = totalLength * t1, t0Length = totalLength * (t0 || 0);
+		const subPath = [];
+		let i;
+		let ii;
+		let a;
+		let b;
+		let d;
+		let position;
+		let bezier;
+		let subBezier;
+		let stared;
 		for (i = 0, ii = path.length; i < ii; i++) {
 			if (path[i][0] == "M") {
 				position = path[i].slice(1);
@@ -1734,32 +1804,33 @@ var Kity = (function(exports) {
 	};
 	g$1.pointAtPath = function(path, t) {
 		if (!path.isCurve) path = g$1.pathToCurve(path);
-		var subPath = g$1.subPath(path, t);
-		var lastCurve = subPath[subPath.length - 1][0] == "Z" ? subPath[subPath.length - 2] : subPath[subPath.length - 1];
+		const subPath = g$1.subPath(path, t);
+		let lastCurve = subPath[subPath.length - 1][0] == "Z" ? subPath[subPath.length - 2] : subPath[subPath.length - 1];
 		lastCurve = lastCurve.slice(1);
-		var p = Point$1.parse(lastCurve.slice(4)), c = Point$1.parse(lastCurve.slice(2, 4));
+		const p = Point$1.parse(lastCurve.slice(4)), c = Point$1.parse(lastCurve.slice(2, 4));
 		p.tan = Vector$1.fromPoints(c, p).normalize();
 		return p;
 	};
-	g$1.pathLength = cacher(function(path) {
+	g$1.pathLength = cacher((path) => {
 		if (!path.isCurve) path = g$1.pathToCurve(path);
 		return getBezierPathSegmentRanges(path).totalLength;
 	});
-	g$1.pathKeyPoints = cacher(function(path) {
-		var i, ii, keyPoints;
+	g$1.pathKeyPoints = cacher((path) => {
+		let i;
+		let ii;
 		if (!path.isCurve) path = g$1.pathToCurve(path);
-		keyPoints = [];
+		const keyPoints = [];
 		for (i = 0, ii = path.length; i < ii; i++) {
 			if (path[i][0] == "z") continue;
 			keyPoints.push(path[i].slice(path[i].length - 2));
 		}
 		return keyPoints;
 	});
-	var alignCurve = cacher(function(path1, path2) {
+	var alignCurve = cacher((path1, path2) => {
 		if (!path1.isCurve) path1 = g$1.pathToCurve(path1);
 		if (!path2.isCurve) path2 = g$1.pathToCurve(path2);
-		var p1 = pathClone(path1);
-		var p2 = pathClone(path2);
+		const p1 = pathClone(path1);
+		const p2 = pathClone(path2);
 		p1.i = 0;
 		p2.i = 0;
 		p1.o = p2;
@@ -1771,7 +1842,7 @@ var Kity = (function(exports) {
 			return p[i || p.i] && p[i || p.i].slice(1);
 		}
 		function point(p, i) {
-			var _param = param(p, i);
+			const _param = param(p, i);
 			return _param && _param.slice(-2);
 		}
 		function fixZ(p) {
@@ -1791,8 +1862,8 @@ var Kity = (function(exports) {
 			return false;
 		}
 		function fill(p) {
-			var lastPoint;
-			var i = 1;
+			let lastPoint;
+			let i = 1;
 			while (!lastPoint) lastPoint = point(p, p.length - i++);
 			p.o.i = p.i;
 			while (p.length < p.o.length) {
@@ -1826,8 +1897,11 @@ var Kity = (function(exports) {
 	g$1.pathTween = function(path1, path2, t) {
 		if (t === 0) return path1;
 		if (t === 1) return path2;
-		var aligned = alignCurve(path1, path2);
-		var result = [], seg, i, j;
+		const aligned = alignCurve(path1, path2);
+		const result = [];
+		let seg;
+		let i;
+		let j;
 		path1 = aligned[0];
 		path2 = aligned[1];
 		for (i = 0; i < path1.length; i++) {
@@ -1838,10 +1912,13 @@ var Kity = (function(exports) {
 		result.isUniform = result.isCurve = result.isAbsolute = true;
 		return result;
 	};
-	g$1.transformPath = cacher(function(path, matrix) {
-		var i, ii, j, result, pair;
+	g$1.transformPath = cacher((path, matrix) => {
+		let i;
+		let ii;
+		let j;
+		let pair;
 		if (!path.isCurve) path = g$1.pathToCurve(path);
-		result = [];
+		const result = [];
 		for (i = 0, ii = path.length; i < ii; i++) {
 			result.push([path[i][0]]);
 			for (j = 1; j < path[i].length; j += 2) {
@@ -1852,39 +1929,37 @@ var Kity = (function(exports) {
 		}
 		return result;
 	});
-	extendClass$1(Matrix$1, { transformPath: function(path) {
+	extendClass$1(Matrix$1, { transformPath(path) {
 		return g$1.transformPath(path, this);
 	} });
 	// src/graphic/path.js
-	var slice = Array.prototype.slice;
 	var PathDrawer = createClass$1("PathDrawer", {
-		constructor: function(path) {
+		constructor(path) {
 			this.segment = [];
 			this.path = path;
 			this.__clear = false;
 		},
-		getPath: function() {
+		getPath() {
 			return this.path;
 		},
-		redraw: function() {
+		redraw() {
 			this._transation = this._transation || [];
 			return this.clear();
 		},
-		done: function() {
-			var transation = this._transation;
+		done() {
+			const transation = this._transation;
 			this._transation = null;
 			this.push(transation);
 			return this;
 		},
-		clear: function() {
+		clear() {
 			if (this._transation) this._transation = [];
 			else this.path.setPathData("M 0 0");
 			this._clear = true;
 			return this;
 		},
-		push: function() {
-			var segment = slice.call(arguments);
-			var originData;
+		push(...segment) {
+			let originData;
 			if (this._transation) {
 				this._transation.push(segment);
 				return this;
@@ -1897,71 +1972,73 @@ var Kity = (function(exports) {
 			this.path.setPathData(originData + g$1.pathToString(segment));
 			return this;
 		},
-		moveTo: function(_x, _y) {
-			return this.push("M", slice.call(arguments));
+		moveTo(...point) {
+			return this.push("M", point);
 		},
-		moveBy: function(_dx, _dy) {
-			return this.push("m", slice.call(arguments));
+		moveBy(...point) {
+			return this.push("m", point);
 		},
-		lineTo: function(_x, _y) {
-			return this.push("L", slice.call(arguments));
+		lineTo(...point) {
+			return this.push("L", point);
 		},
-		lineBy: function(_dx, _dy) {
-			return this.push("l", slice.call(arguments));
+		lineBy(...point) {
+			return this.push("l", point);
 		},
-		arcTo: function(_rx, _ry, _xr, _laf, _sf, _x, _y) {
-			return this.push("A", slice.call(arguments));
+		arcTo(...arc) {
+			return this.push("A", arc);
 		},
-		arcBy: function(_rx, _ry, _xr, _laf, _sf, _dx, _dy) {
-			return this.push("a", arguments);
+		arcBy(...arc) {
+			return this.push("a", arc);
 		},
-		carcTo: function(r, _laf, _sf, _x, _y) {
+		carcTo(r, ...arc) {
 			return this.push("A", [
 				r,
 				r,
-				0
-			].concat(slice.call(arguments, 1)));
+				0,
+				...arc
+			]);
 		},
-		carcBy: function(r, _laf, _sf, _dx, _dy) {
+		carcBy(r, ...arc) {
 			return this.push("a", [
 				r,
 				r,
-				0
-			].concat(slice.call(arguments, 1)));
+				0,
+				...arc
+			]);
 		},
-		bezierTo: function(_x1, _y1, _x2, _y2, _x, _y) {
-			return this.push("C", slice.call(arguments));
+		bezierTo(...points) {
+			return this.push("C", points);
 		},
-		bezierBy: function(_dx1, _dy1, _dx2, _dy2, _dx, _dy) {
-			return this.push("c", slice.call(arguments));
+		bezierBy(...points) {
+			return this.push("c", points);
 		},
-		close: function() {
+		close() {
 			return this.push("z");
 		}
 	});
 	var path_default = createClass$1("Path", {
 		base: Shape$1,
-		constructor: function(data) {
+		constructor(data) {
 			this.callBase("path");
 			if (data) this.setPathData(data);
 			this.node.setAttribute("fill", svg.defaults.fill);
 			this.node.setAttribute("stroke", svg.defaults.stroke);
 		},
-		setPathData: function(data) {
+		setPathData(data) {
 			data = data || "M0,0";
 			this.pathdata = g$1.pathToString(data);
 			this.node.setAttribute("d", this.pathdata);
 			this.trigger("shapeupdate", { type: "pathdata" });
 			return this;
 		},
-		getPathData: function() {
+		getPathData() {
 			return this.pathdata || "";
 		},
-		getDrawer: function() {
+		getDrawer() {
 			return new PathDrawer(this);
 		},
-		isClosed: function() {
-			var data = this.getPathData();
+		isClosed() {
+			const data = this.getPathData();
 			return !!~data.indexOf("z") || !!~data.indexOf("Z");
 		}
 	});
@@ -1969,29 +2046,32 @@ var Kity = (function(exports) {
 	var bezier_default = createClass$1("Bezier", {
 		mixins: [pointcontainer_default],
 		base: path_default,
-		constructor: function(bezierPoints) {
+		constructor(bezierPoints) {
 			this.callBase();
 			bezierPoints = bezierPoints || [];
 			this.changeable = true;
 			this.setBezierPoints(bezierPoints);
 		},
-		getBezierPoints: function() {
+		getBezierPoints() {
 			return this.getPoints();
 		},
-		setBezierPoints: function(bezierPoints) {
+		setBezierPoints(bezierPoints) {
 			return this.setPoints(bezierPoints);
 		},
-		onContainerChanged: function() {
+		onContainerChanged() {
 			if (this.changeable) this.update();
 		},
-		update: function() {
-			var drawer = null, bezierPoints = this.getBezierPoints();
+		update() {
+			let drawer = null;
+			const bezierPoints = this.getBezierPoints();
 			if (bezierPoints.length < 2) return;
 			drawer = this.getDrawer();
 			drawer.clear();
-			var vertex = bezierPoints[0].getVertex(), forward = null, backward = null;
+			let vertex = bezierPoints[0].getVertex();
+			let forward = null;
+			let backward = null;
 			drawer.moveTo(vertex.x, vertex.y);
-			for (var i = 1, len = bezierPoints.length; i < len; i++) {
+			for (let i = 1, len = bezierPoints.length; i < len; i++) {
 				vertex = bezierPoints[i].getVertex();
 				backward = bezierPoints[i].getBackward();
 				forward = bezierPoints[i - 1].getForward();
@@ -2003,40 +2083,41 @@ var Kity = (function(exports) {
 	// src/graphic/shapepoint.js
 	var shapepoint_default = createClass$1("ShapePoint", {
 		base: Point$1,
-		constructor: function(px, py) {
+		constructor(px, py) {
 			this.callBase(px, py);
 		},
-		setX: function(x) {
+		setX(x) {
 			return this.setPoint(x, this.y);
 		},
-		setY: function(y) {
+		setY(y) {
 			return this.setPoint(this.x, y);
 		},
-		setPoint: function(x, y) {
+		setPoint(x, y) {
 			this.x = x;
 			this.y = y;
 			this.update();
 			return this;
 		},
-		getPoint: function() {
+		getPoint() {
 			return this;
 		},
-		update: function() {
+		update() {
 			if (this.container && this.container.update) this.container.update();
 			return this;
 		}
 	});
 	// src/graphic/bezierpoint.js
 	var BezierPoint$1 = createClass$1("BezierPoint", {
-		constructor: function(x, y, isSmooth) {
+		constructor(x, y, isSmooth) {
 			this.vertex = new shapepoint_default(x, y);
 			this.forward = new shapepoint_default(x, y);
 			this.backward = new shapepoint_default(x, y);
 			this.setSmooth(isSmooth === void 0 || isSmooth);
 			this.setSymReflaction(true);
 		},
-		clone: function() {
-			var newPoint = new BezierPoint$1(), tmp = null;
+		clone() {
+			const newPoint = new BezierPoint$1();
+			let tmp = null;
 			tmp = this.getVertex();
 			newPoint.setVertex(tmp.x, tmp.y);
 			tmp = this.getForward();
@@ -2047,13 +2128,13 @@ var Kity = (function(exports) {
 			newPoint.setSmooth(this.isSmooth());
 			return newPoint;
 		},
-		setVertex: function(x, y) {
+		setVertex(x, y) {
 			this.vertex.setPoint(x, y);
 			this.update();
 			return this;
 		},
-		moveTo: function(x, y) {
-			var oldForward = this.forward.getPoint(), oldBackward = this.backward.getPoint(), oldVertex = this.vertex.getPoint(), distance = {
+		moveTo(x, y) {
+			const oldForward = this.forward.getPoint(), oldBackward = this.backward.getPoint(), oldVertex = this.vertex.getPoint(), distance = {
 				left: x - oldVertex.x,
 				top: y - oldVertex.y
 			};
@@ -2062,53 +2143,55 @@ var Kity = (function(exports) {
 			this.vertex.setPoint(x, y);
 			this.update();
 		},
-		setForward: function(x, y) {
+		setForward(x, y) {
 			this.forward.setPoint(x, y);
 			if (this.smooth) this.updateAnother(this.forward, this.backward);
 			this.update();
 			this.lastControlPointSet = this.forward;
 			return this;
 		},
-		setBackward: function(x, y) {
+		setBackward(x, y) {
 			this.backward.setPoint(x, y);
 			if (this.smooth) this.updateAnother(this.backward, this.forward);
 			this.update();
 			this.lastControlPointSet = this.backward;
 			return this;
 		},
-		setSymReflaction: function(value) {
+		setSymReflaction(value) {
 			this.symReflaction = value;
 			if (this.smooth) this.setSmooth(true);
 			return this;
 		},
-		isSymReflaction: function() {
+		isSymReflaction() {
 			return this.symReflaction;
 		},
-		updateAnother: function(p, q) {
-			var v = this.getVertex(), pv = Vector$1.fromPoints(p.getPoint(), v), vq = Vector$1.fromPoints(v, q.getPoint());
+		updateAnother(p, q) {
+			const v = this.getVertex();
+			const pv = Vector$1.fromPoints(p.getPoint(), v);
+			let vq = Vector$1.fromPoints(v, q.getPoint());
 			vq = pv.normalize(this.isSymReflaction() ? pv.length() : vq.length());
 			q.setPoint(v.x + vq.x, v.y + vq.y);
 			return this;
 		},
-		setSmooth: function(isSmooth) {
-			var lc;
+		setSmooth(isSmooth) {
+			let lc;
 			this.smooth = !!isSmooth;
 			if (this.smooth && (lc = this.lastControlPointSet)) this.updateAnother(lc, lc == this.forward ? this.backward : this.forward);
 			return this;
 		},
-		isSmooth: function() {
+		isSmooth() {
 			return this.smooth;
 		},
-		getVertex: function() {
+		getVertex() {
 			return this.vertex.getPoint();
 		},
-		getForward: function() {
+		getForward() {
 			return this.forward.getPoint();
 		},
-		getBackward: function() {
+		getBackward() {
 			return this.backward.getPoint();
 		},
-		update: function() {
+		update() {
 			if (!this.container) return this;
 			if (this.container.update) this.container.update(this);
 		}
@@ -2116,7 +2199,7 @@ var Kity = (function(exports) {
 	// src/graphic/ellipse.js
 	var ellipse_default = createClass$1("Ellipse", {
 		base: path_default,
-		constructor: function(rx, ry, cx, cy) {
+		constructor(rx, ry, cx, cy) {
 			this.callBase();
 			this.rx = rx || 0;
 			this.ry = ry || 0;
@@ -2124,52 +2207,52 @@ var Kity = (function(exports) {
 			this.cy = cy || 0;
 			this.update();
 		},
-		update: function() {
-			var rx = this.rx, ry = this.ry, x1 = this.cx + rx, x2 = this.cx - rx, y = this.cy;
-			var drawer = this.getDrawer();
+		update() {
+			const rx = this.rx, ry = this.ry, x1 = this.cx + rx, x2 = this.cx - rx, y = this.cy;
+			const drawer = this.getDrawer();
 			drawer.clear();
 			drawer.moveTo(x1, y);
 			drawer.arcTo(rx, ry, 0, 1, 1, x2, y);
 			drawer.arcTo(rx, ry, 0, 1, 1, x1, y);
 			return this;
 		},
-		getRadius: function() {
+		getRadius() {
 			return {
 				x: this.rx,
 				y: this.ry
 			};
 		},
-		getRadiusX: function() {
+		getRadiusX() {
 			return this.rx;
 		},
-		getRadiusY: function() {
+		getRadiusY() {
 			return this.ry;
 		},
-		getCenter: function() {
+		getCenter() {
 			return new Point$1(this.cx, this.cy);
 		},
-		getCenterX: function() {
+		getCenterX() {
 			return this.cx;
 		},
-		getCenterY: function() {
+		getCenterY() {
 			return this.cy;
 		},
-		setRadius: function(rx, ry) {
+		setRadius(rx, ry) {
 			this.rx = rx;
 			this.ry = ry;
 			return this.update();
 		},
-		setRadiusX: function(rx) {
+		setRadiusX(rx) {
 			this.rx = rx;
 			return this.update();
 		},
-		setRadiusY: function(ry) {
+		setRadiusY(ry) {
 			this.ry = ry;
 			return this.update();
 		},
-		setCenter: function(cx, cy) {
+		setCenter(cx, cy) {
 			if (arguments.length == 1) {
-				var p = Point$1.parse(arguments[0]);
+				const p = Point$1.parse(arguments[0]);
 				cx = p.x;
 				cy = p.y;
 			}
@@ -2177,11 +2260,11 @@ var Kity = (function(exports) {
 			this.cy = cy;
 			return this.update();
 		},
-		setCenterX: function(cx) {
+		setCenterX(cx) {
 			this.cx = cx;
 			return this.update();
 		},
-		setCenterY: function(cy) {
+		setCenterY(cy) {
 			this.cy = cy;
 			return this.update();
 		}
@@ -2189,13 +2272,13 @@ var Kity = (function(exports) {
 	// src/graphic/circle.js
 	var circle_default = createClass$1("Circle", {
 		base: ellipse_default,
-		constructor: function(radius, cx, cy) {
+		constructor(radius, cx, cy) {
 			this.callBase(radius, radius, cx, cy);
 		},
-		getRadius: function() {
+		getRadius() {
 			return this.getRadiusX();
 		},
-		setRadius: function(radius) {
+		setRadius(radius) {
 			return this.callBase(radius, radius);
 		}
 	});
@@ -2203,116 +2286,116 @@ var Kity = (function(exports) {
 	var ShapeContainer$1 = createClass$1("ShapeContainer", {
 		base: container_default,
 		isShapeContainer: true,
-		handleAdd: function(shape, index) {
-			var parent = this.getShapeNode();
+		handleAdd(shape, index) {
+			const parent = this.getShapeNode();
 			parent.insertBefore(shape.node, parent.childNodes[index] || null);
 			shape.trigger("add", { container: this });
 			if (shape.notifyTreeModification) shape.notifyTreeModification("treeadd", this);
 		},
-		handleRemove: function(shape, _index) {
+		handleRemove(shape, _index) {
 			this.getShapeNode().removeChild(shape.node);
 			shape.trigger("remove", { container: this });
 			if (shape.notifyTreeModification) shape.notifyTreeModification("treeremove", this);
 		},
-		notifyTreeModification: function(type, container) {
-			this.eachItem(function(index, shape) {
+		notifyTreeModification(type, container) {
+			this.eachItem((index, shape) => {
 				if (shape.notifyTreeModification) shape.notifyTreeModification(type, container);
 				shape.trigger(type, { container });
 			});
 		},
-		getShape: function(index) {
+		getShape(index) {
 			return this.getItem(index);
 		},
-		addShape: function(shape, index) {
+		addShape(shape, index) {
 			return this.addItem(shape, index);
 		},
-		put: function(shape) {
+		put(shape) {
 			this.addShape(shape);
 			return shape;
 		},
-		appendShape: function(shape) {
+		appendShape(shape) {
 			return this.addShape(shape);
 		},
-		prependShape: function(shape) {
+		prependShape(shape) {
 			return this.addShape(shape, 0);
 		},
-		replaceShape: function(replacer, origin) {
-			var index = this.indexOf(origin);
+		replaceShape(replacer, origin) {
+			const index = this.indexOf(origin);
 			if (index === -1) return;
 			this.removeShape(index);
 			this.addShape(replacer, index);
 			return this;
 		},
-		addShapeBefore: function(shape, refer) {
-			var index = this.indexOf(refer);
+		addShapeBefore(shape, refer) {
+			const index = this.indexOf(refer);
 			return this.addShape(shape, index);
 		},
-		addShapeAfter: function(shape, refer) {
-			var index = this.indexOf(refer);
+		addShapeAfter(shape, refer) {
+			const index = this.indexOf(refer);
 			return this.addShape(shape, index === -1 ? void 0 : index + 1);
 		},
-		addShapes: function(shapes) {
+		addShapes(shapes) {
 			return this.addItems(shapes);
 		},
-		removeShape: function(index) {
+		removeShape(index) {
 			return this.removeItem(index);
 		},
-		getShapes: function() {
+		getShapes() {
 			return this.getItems();
 		},
-		getShapesByType: function(name) {
-			var shapes = [];
+		getShapesByType(name) {
+			const shapes = [];
 			function getShapes(shape) {
 				if (name.toLowerCase() == shape.getType().toLowerCase()) shapes.push(shape);
-				if (shape.isShapeContainer) utils.each(shape.getShapes(), function(n) {
+				if (shape.isShapeContainer) utils.each(shape.getShapes(), (n) => {
 					getShapes(n);
 				});
 			}
 			getShapes(this);
 			return shapes;
 		},
-		getShapeById: function(id) {
+		getShapeById(id) {
 			return this.getShapeNode().getElementById(id).shape;
 		},
-		arrangeShape: function(shape, index) {
+		arrangeShape(shape, index) {
 			return this.removeShape(shape).addShape(shape, index);
 		},
-		getShapeNode: function() {
+		getShapeNode() {
 			return this.shapeNode || this.node;
 		}
 	});
 	extendClass$1(Shape$1, {
-		bringTo: function(index) {
+		bringTo(index) {
 			this.container.arrangeShape(this, index);
 			return this;
 		},
-		bringFront: function() {
+		bringFront() {
 			return this.bringTo(this.container.indexOf(this) + 1);
 		},
-		bringBack: function() {
+		bringBack() {
 			return this.bringTo(this.container.indexOf(this) - 1);
 		},
-		bringTop: function() {
+		bringTop() {
 			this.container.removeShape(this).addShape(this);
 			return this;
 		},
-		bringRear: function() {
+		bringRear() {
 			return this.bringTo(0);
 		},
-		bringRefer: function(referShape, offset) {
+		bringRefer(referShape, offset) {
 			if (referShape.container) {
 				if (this.remove) this.remove();
 				referShape.container.addShape(this, referShape.container.indexOf(referShape) + (offset || 0));
 			}
 			return this;
 		},
-		bringAbove: function(referShape) {
+		bringAbove(referShape) {
 			return this.bringRefer(referShape);
 		},
-		bringBelow: function(referShape) {
+		bringBelow(referShape) {
 			return this.bringRefer(referShape, 1);
 		},
-		replaceBy: function(newShape) {
+		replaceBy(newShape) {
 			if (this.container) {
 				newShape.bringAbove(this);
 				this.remove();
@@ -2324,15 +2407,15 @@ var Kity = (function(exports) {
 	var Clip$1 = createClass$1("Clip", {
 		base: Shape$1,
 		mixins: [ShapeContainer$1],
-		constructor: function(paper) {
+		constructor(paper) {
 			this.callBase("clipPath", paper);
 		},
-		clip: function(shape) {
+		clip(shape) {
 			shape.getNode().setAttribute("clip-path", this);
 			return this;
 		}
 	});
-	extendClass$1(Shape$1, { clipWith: function(clip) {
+	extendClass$1(Shape$1, { clipWith(clip) {
 		if (clip instanceof Shape$1) clip = new Clip$1(clip.getPaper()).addShape(clip);
 		clip.clip(this);
 		return this;
@@ -2492,8 +2575,8 @@ var Kity = (function(exports) {
 	// src/graphic/color.js
 	var ColorUtils = {};
 	var Color$1 = createClass$1("Color", {
-		constructor: function() {
-			var colorValue = null;
+		constructor() {
+			let colorValue = null;
 			if (typeof arguments[0] === "string") {
 				colorValue = ColorUtils.parseToValue(arguments[0]);
 				if (colorValue === null) colorValue = {
@@ -2517,7 +2600,7 @@ var Kity = (function(exports) {
 			}
 			this._color = colorValue;
 		},
-		set: function(name, value) {
+		set(name, value) {
 			if (!Color$1._MAX_VALUE[name]) throw new Error("Color set(): Illegal parameter");
 			if (name !== "a") value = Math.floor(value);
 			if (name == "h") value = (value + 360) % 360;
@@ -2526,7 +2609,7 @@ var Kity = (function(exports) {
 			else if ("hsl".indexOf(name) !== -1) this._color = utils.extend(this._color, ColorUtils.hslValueToRGBValue(this._color));
 			return this;
 		},
-		inc: function(name, value) {
+		inc(name, value) {
 			value = this.get(name) + value;
 			if (name == "h") value = (value + 360) % 360;
 			else {
@@ -2535,38 +2618,38 @@ var Kity = (function(exports) {
 			}
 			return this.clone().set(name, value);
 		},
-		dec: function(name, value) {
+		dec(name, value) {
 			return this.inc(name, -value);
 		},
-		clone: function() {
+		clone() {
 			return new Color$1(this.toRGBA());
 		},
-		get: function(name) {
+		get(name) {
 			if (!Color$1._MAX_VALUE[name]) return null;
 			return this._color[name];
 		},
-		getValues: function() {
+		getValues() {
 			return utils.clone(this._color);
 		},
-		valueOf: function() {
+		valueOf() {
 			return this.getValues();
 		},
-		toRGB: function() {
+		toRGB() {
 			return ColorUtils.toString(this._color, "rgb");
 		},
-		toRGBA: function() {
+		toRGBA() {
 			return ColorUtils.toString(this._color, "rgba");
 		},
-		toHEX: function() {
+		toHEX() {
 			return ColorUtils.toString(this._color, "hex");
 		},
-		toHSL: function() {
+		toHSL() {
 			return ColorUtils.toString(this._color, "hsl");
 		},
-		toHSLA: function() {
+		toHSLA() {
 			return ColorUtils.toString(this._color, "hsla");
 		},
-		toString: function() {
+		toString() {
 			if (this._color.a === 1) return this.toRGB();
 			return this.toRGBA();
 		}
@@ -2597,18 +2680,18 @@ var Kity = (function(exports) {
 		S: "s",
 		L: "l",
 		A: "a",
-		parse: function(valStr) {
-			var rgbValue;
+		parse(valStr) {
+			let rgbValue;
 			if (utils.isString(valStr)) rgbValue = ColorUtils.parseToValue(valStr);
 			if (utils.isObject(valStr) && "r" in valStr) rgbValue = valStr;
 			if (rgbValue === null) return new Color$1();
 			return new Color$1(rgbValue.r, rgbValue.g, rgbValue.b, rgbValue.a);
 		},
-		createHSL: function(h, s, l) {
+		createHSL(h, s, l) {
 			return Color$1.createHSLA(h, s, l, 1);
 		},
-		createHSLA: function(h, s, l, a) {
-			var colorValue = null;
+		createHSLA(h, s, l, a) {
+			let colorValue = null;
 			s += "%";
 			l += "%";
 			colorValue = [
@@ -2619,16 +2702,16 @@ var Kity = (function(exports) {
 			];
 			return Color$1.parse(colorValue.join(", "));
 		},
-		createRGB: function(r, g, b) {
+		createRGB(r, g, b) {
 			return Color$1.createRGBA(r, g, b, 1);
 		},
-		createRGBA: function(r, g, b, a) {
+		createRGBA(r, g, b, a) {
 			return new Color$1(r, g, b, a);
 		}
 	});
 	utils.extend(ColorUtils, {
-		parseToValue: function(valStr) {
-			var rgbaValue = {};
+		parseToValue(valStr) {
+			let rgbaValue = {};
 			valStr = standardcolor_default.EXTEND_STANDARD[valStr] || standardcolor_default.COLOR_STANDARD[valStr] || valStr;
 			if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(valStr)) rgbaValue = ColorUtils.hexToValue(valStr);
 			else if (/^(rgba?)/i.test(valStr)) rgbaValue = ColorUtils.rgbaToValue(valStr);
@@ -2636,15 +2719,16 @@ var Kity = (function(exports) {
 			else return null;
 			return ColorUtils.overflowFormat(rgbaValue);
 		},
-		hexToValue: function(hexStr) {
-			var result = {}, keys = [
+		hexToValue(hexStr) {
+			let result = {};
+			const keys = [
 				"r",
 				"g",
 				"b"
 			];
 			if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(hexStr)) {
 				hexStr = RegExp.$1.split("");
-				utils.each(keys, function(key, index) {
+				utils.each(keys, (key, index) => {
 					if (hexStr.length === 3) result[key] = ColorUtils.toNumber(hexStr[index] + hexStr[index]);
 					else result[key] = ColorUtils.toNumber(hexStr[index * 2] + hexStr[index * 2 + 1]);
 				});
@@ -2654,8 +2738,10 @@ var Kity = (function(exports) {
 			}
 			return null;
 		},
-		rgbaToValue: function(rgbaStr) {
-			var result = {}, hasAlpha = false, keys = [
+		rgbaToValue(rgbaStr) {
+			let result = {};
+			let hasAlpha = false;
+			const keys = [
 				"r",
 				"g",
 				"b"
@@ -2663,7 +2749,7 @@ var Kity = (function(exports) {
 			if (/^(rgba?)/i.test(rgbaStr)) {
 				hasAlpha = RegExp.$1.length === 4;
 				rgbaStr = rgbaStr.replace(/^rgba?/i, "").replace(/\s+/g, "").replace(/[^0-9,.]/g, "").split(",");
-				utils.each(keys, function(key, index) {
+				utils.each(keys, (key, index) => {
 					result[key] = rgbaStr[index] | 0;
 				});
 				result = utils.extend(result, ColorUtils.rgbValueToHslValue(result));
@@ -2672,8 +2758,9 @@ var Kity = (function(exports) {
 			}
 			return null;
 		},
-		hslaToValue: function(hslaStr) {
-			var result = {}, hasAlpha = false;
+		hslaToValue(hslaStr) {
+			let result = {};
+			let hasAlpha = false;
 			if (/^(hsla?)/i.test(hslaStr)) {
 				hasAlpha = RegExp.$1.length === 4;
 				hslaStr = hslaStr.replace(/^hsla?/i, "").replace(/\s+/g, "").replace(/[^0-9,.]/g, "").split(",");
@@ -2687,7 +2774,7 @@ var Kity = (function(exports) {
 			}
 			return null;
 		},
-		hslValueToRGBValue: function(hslValue) {
+		hslValueToRGBValue(hslValue) {
 			function trans(v1, v2, vH) {
 				if (vH < 0) vH += 1;
 				else if (vH > 1) vH -= 1;
@@ -2696,7 +2783,9 @@ var Kity = (function(exports) {
 				else if (3 * vH < 2) return v1 + (v2 - v1) * ((2 / 3 - vH) * 6);
 				return v1;
 			}
-			var q = null, p = null, result = {};
+			let q = null;
+			let p = null;
+			const result = {};
 			hslValue = utils.extend({}, hslValue);
 			hslValue.h = hslValue.h / 360;
 			hslValue.s = hslValue.s / 100;
@@ -2715,8 +2804,10 @@ var Kity = (function(exports) {
 			result.b = Math.min(Math.round(result.b * 255), 255);
 			return result;
 		},
-		rgbValueToHslValue: function(rgbValue) {
-			var max = null, min = null, result = {};
+		rgbValueToHslValue(rgbValue) {
+			let max = null;
+			let min = null;
+			const result = {};
 			rgbValue = utils.extend({}, rgbValue);
 			rgbValue.r = rgbValue.r / 255;
 			rgbValue.g = rgbValue.g / 255;
@@ -2738,15 +2829,15 @@ var Kity = (function(exports) {
 			result.l = Math.round(result.l * 100);
 			return result;
 		},
-		toString: function(colorValue, type) {
-			var vals = [];
+		toString(colorValue, type) {
+			const vals = [];
 			colorValue = utils.extend({}, colorValue);
 			if (type.indexOf("hsl") !== -1) {
 				colorValue.s += "%";
 				colorValue.l += "%";
 			}
 			if (type !== "hex") {
-				utils.each(type.split(""), function(key) {
+				utils.each(type.split(""), (key) => {
 					vals.push(colorValue[key]);
 				});
 				return (type + "(" + vals.join(", ") + ")").toLowerCase();
@@ -2757,16 +2848,16 @@ var Kity = (function(exports) {
 				return ("#" + vals.join("")).toLowerCase();
 			}
 		},
-		toNumber: function(value) {
+		toNumber(value) {
 			return Number("0x" + value) | 0;
 		},
-		toHexValue: function(value) {
-			var result = value.toString(16);
+		toHexValue(value) {
+			const result = value.toString(16);
 			return result.length === 1 ? "0" + result : result;
 		},
-		overflowFormat: function(value) {
-			var tmpValue = utils.extend({}, value);
-			utils.each("rgba".split(""), function(key) {
+		overflowFormat(value) {
+			const tmpValue = utils.extend({}, value);
+			utils.each("rgba".split(""), (key) => {
 				if (!tmpValue.hasOwnProperty(key)) return;
 				tmpValue[key] = Math.min(Color$1._MAX_VALUE[key], tmpValue[key]);
 				tmpValue[key] = Math.max(Color$1._MIN_VALUE[key], tmpValue[key]);
@@ -2776,13 +2867,14 @@ var Kity = (function(exports) {
 	});
 	// src/graphic/curve.js
 	var CurveUtil = {
-		getCurvePanLines: function(points, smoothFactor) {
-			var centerPoints = CurveUtil.getCenterPoints(points), panLines = CurveUtil.getPanLine(points.length, centerPoints);
+		getCurvePanLines(points, smoothFactor) {
+			const centerPoints = CurveUtil.getCenterPoints(points), panLines = CurveUtil.getPanLine(points.length, centerPoints);
 			return CurveUtil.getMovedPanLines(points, panLines, smoothFactor);
 		},
-		getCenterPoints: function(points) {
-			var centerPoints = {}, key = null;
-			for (var i = 0, j = 0, len = points.length; i < len; i++) {
+		getCenterPoints(points) {
+			const centerPoints = {};
+			let key = null;
+			for (let i = 0, j = 0, len = points.length; i < len; i++) {
 				j = i === len - 1 ? 0 : i + 1;
 				key = i + "," + j;
 				centerPoints[key] = {
@@ -2792,10 +2884,12 @@ var Kity = (function(exports) {
 			}
 			return centerPoints;
 		},
-		getPanLine: function(length, points) {
-			var result = {}, pointIndex = null;
-			for (var i = 0, j; i < length; i++) {
-				var point1 = null, point2 = null;
+		getPanLine(length, points) {
+			const result = {};
+			let pointIndex = null;
+			for (let i = 0, j; i < length; i++) {
+				let point1 = null;
+				let point2 = null;
 				j = (i + 1) % length;
 				pointIndex = j;
 				point1 = points[i + "," + j];
@@ -2819,28 +2913,28 @@ var Kity = (function(exports) {
 			}
 			return result;
 		},
-		getMovedPanLines: function(points, panLines, smoothFactor) {
-			var result = {};
-			utils.each(points, function(point, index) {
-				var currentPanLine = panLines[index], center = currentPanLine.center, distance = {
+		getMovedPanLines(points, panLines, smoothFactor) {
+			const result = {};
+			utils.each(points, (point, index) => {
+				const currentPanLine = panLines[index], center = currentPanLine.center, distance = {
 					x: center.x - point.x,
 					y: center.y - point.y
 				};
-				var currentResult = result[index] = {
+				const currentResult = result[index] = {
 					points: [],
 					center: {
 						x: point.x,
 						y: point.y
 					}
 				};
-				utils.each(currentPanLine.points, function(controlPoint, _index) {
-					var moved = {
+				utils.each(currentPanLine.points, (controlPoint, _index) => {
+					const moved = {
 						x: controlPoint.x - distance.x,
 						y: controlPoint.y - distance.y
 					};
-					var vertex = currentResult.center;
-					var dx = moved.x - vertex.x;
-					var dy = moved.y - vertex.y;
+					const vertex = currentResult.center;
+					const dx = moved.x - vertex.x;
+					const dy = moved.y - vertex.y;
 					moved.x = vertex.x + smoothFactor * dx;
 					moved.y = vertex.y + smoothFactor * dy;
 					currentResult.points.push(moved);
@@ -2852,7 +2946,7 @@ var Kity = (function(exports) {
 	var curve_default = createClass$1("Curve", {
 		base: path_default,
 		mixins: [pointcontainer_default],
-		constructor: function(points, isColse) {
+		constructor(points, isColse) {
 			this.callBase();
 			this.setPoints(points || []);
 			this.closeState = !!isColse;
@@ -2860,19 +2954,24 @@ var Kity = (function(exports) {
 			this.smoothFactor = 1;
 			this.update();
 		},
-		onContainerChanged: function() {
+		onContainerChanged() {
 			if (this.changeable) this.update();
 		},
-		setSmoothFactor: function(factor) {
+		setSmoothFactor(factor) {
 			this.smoothFactor = factor < 0 ? 0 : factor;
 			this.update();
 			return this;
 		},
-		getSmoothFactor: function() {
+		getSmoothFactor() {
 			return this.smoothFactor;
 		},
-		update: function() {
-			var points = this.getPoints(), withControlPoints = null, drawer = this.getDrawer(), curPoint = null, curControlPoint = null, prevControlPoint = null;
+		update() {
+			const points = this.getPoints();
+			let withControlPoints = null;
+			const drawer = this.getDrawer();
+			let curPoint = null;
+			let curControlPoint = null;
+			let prevControlPoint = null;
 			drawer.clear();
 			if (points.length === 0) return this;
 			else drawer.moveTo(points[0]);
@@ -2882,7 +2981,7 @@ var Kity = (function(exports) {
 				return this;
 			}
 			withControlPoints = CurveUtil.getCurvePanLines(points, this.getSmoothFactor());
-			for (var i = 1, len = points.length; i < len; i++) {
+			for (let i = 1, len = points.length; i < len; i++) {
 				curPoint = withControlPoints[i].center;
 				if (this.closeState || i != len - 1) curControlPoint = withControlPoints[i].points[0];
 				else curControlPoint = withControlPoints[i].center;
@@ -2898,15 +2997,15 @@ var Kity = (function(exports) {
 			}
 			return this;
 		},
-		close: function() {
+		close() {
 			this.closeState = true;
 			return this.update();
 		},
-		open: function() {
+		open() {
 			this.closeState = false;
 			return this.update();
 		},
-		isClose: function() {
+		isClose() {
 			return !!this.closeState;
 		}
 	});
@@ -2920,24 +3019,24 @@ var Kity = (function(exports) {
 	});
 	// src/graphic/resource.js
 	var resource_default = createClass$1("Resource", {
-		constructor: function(nodeType, paper) {
+		constructor(nodeType, paper) {
 			this.callBase();
 			this.node = svg.createNode(nodeType);
 			if (paper) paper.addResource(this);
 		},
-		toString: function() {
+		toString() {
 			return "url(#" + this.node.id + ")";
 		}
 	});
 	// src/graphic/gradient.js
 	var gradient_default = createClass$1("GradientBrush", {
 		base: resource_default,
-		constructor: function(gradientNodeType, paper) {
+		constructor(gradientNodeType, paper) {
 			this.callBase(gradientNodeType, paper);
 			this.stops = [];
 		},
-		addStop: function(offset, color, opacity) {
-			var gstop = svg.createNode("stop");
+		addStop(offset, color, opacity) {
+			const gstop = svg.createNode("stop");
 			if (!(color instanceof Color$1)) color = Color$1.parse(color);
 			if (opacity === void 0) opacity = color.get("a");
 			gstop.setAttribute("offset", offset);
@@ -2951,29 +3050,29 @@ var Kity = (function(exports) {
 	var hyperlink_default = createClass$1("HyperLink", {
 		mixins: [ShapeContainer$1],
 		base: Shape$1,
-		constructor: function(url) {
+		constructor(url) {
 			this.callBase("a");
 			this.setHref(url);
 		},
-		setHref: function(href) {
+		setHref(href) {
 			this.node.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", href);
 			return this;
 		},
-		getHref: function() {
+		getHref() {
 			return this.node.getAttributeNS("xlink:href");
 		},
-		setTarget: function(target) {
+		setTarget(target) {
 			this.node.setAttribute("target", target);
 			return this;
 		},
-		getTarget: function() {
+		getTarget() {
 			return this.node.getAttribute("target");
 		}
 	});
 	// src/graphic/image.js
 	var image_default = createClass$1("Image", {
 		base: Shape$1,
-		constructor: function(url, width, height, x, y) {
+		constructor(url, width, height, x, y) {
 			this.callBase("image");
 			this.url = url;
 			this.width = width || 0;
@@ -2982,7 +3081,7 @@ var Kity = (function(exports) {
 			this.y = y || 0;
 			this.update();
 		},
-		update: function() {
+		update() {
 			this.node.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", this.url);
 			this.node.setAttribute("x", this.x);
 			this.node.setAttribute("y", this.y);
@@ -2990,46 +3089,46 @@ var Kity = (function(exports) {
 			this.node.setAttribute("height", this.height);
 			return this;
 		},
-		setUrl: function(url) {
+		setUrl(url) {
 			this.url = url === "" ? null : url;
 			return this.update();
 		},
-		getUrl: function() {
+		getUrl() {
 			return this.url;
 		},
-		setWidth: function(width) {
+		setWidth(width) {
 			this.width = width;
 			return this.update();
 		},
-		getWidth: function() {
+		getWidth() {
 			return this.width;
 		},
-		setHeight: function(height) {
+		setHeight(height) {
 			this.height = height;
 			return this.update();
 		},
-		getHeight: function() {
+		getHeight() {
 			return this.height;
 		},
-		setX: function(x) {
+		setX(x) {
 			this.x = x;
 			return this.update();
 		},
-		getX: function() {
+		getX() {
 			return this.x;
 		},
-		setY: function(y) {
+		setY(y) {
 			this.y = y;
 			return this.update();
 		},
-		getY: function() {
+		getY() {
 			return this.y;
 		}
 	});
 	// src/graphic/line.js
 	var line_default = createClass$1("Line", {
 		base: path_default,
-		constructor: function(x1, y1, x2, y2) {
+		constructor(x1, y1, x2, y2) {
 			this.callBase();
 			this.point1 = {
 				x: x1 || 0,
@@ -3041,30 +3140,30 @@ var Kity = (function(exports) {
 			};
 			this.update();
 		},
-		setPoint1: function(x, y) {
+		setPoint1(x, y) {
 			this.point1.x = x;
 			this.point1.y = y;
 			return this.update();
 		},
-		setPoint2: function(x, y) {
+		setPoint2(x, y) {
 			this.point2.x = x;
 			this.point2.y = y;
 			return this.update();
 		},
-		getPoint1: function() {
+		getPoint1() {
 			return {
 				x: this.point1.x,
 				y: this.point1.y
 			};
 		},
-		getPoint2: function() {
+		getPoint2() {
 			return {
 				x: this.point2.x,
 				y: this.point2.y
 			};
 		},
-		update: function() {
-			var drawer = this.getDrawer();
+		update() {
+			const drawer = this.getDrawer();
 			drawer.clear();
 			drawer.moveTo(this.point1.x, this.point1.y);
 			drawer.lineTo(this.point2.x, this.point2.y);
@@ -3074,28 +3173,28 @@ var Kity = (function(exports) {
 	// src/graphic/lineargradient.js
 	var lineargradient_default = createClass$1("LinearGradientBrush", {
 		base: gradient_default,
-		constructor: function(paper) {
+		constructor(paper) {
 			this.callBase("linearGradient", paper);
 			this.setStartPosition(0, 0);
 			this.setEndPosition(1, 0);
 		},
-		setStartPosition: function(px, py) {
+		setStartPosition(px, py) {
 			this.node.setAttribute("x1", px);
 			this.node.setAttribute("y1", py);
 			return this;
 		},
-		setEndPosition: function(px, py) {
+		setEndPosition(px, py) {
 			this.node.setAttribute("x2", px);
 			this.node.setAttribute("y2", py);
 			return this;
 		},
-		getStartPosition: function() {
+		getStartPosition() {
 			return {
 				x: +this.node.getAttribute("x1"),
 				y: +this.node.getAttribute("y1")
 			};
 		},
-		getEndPosition: function() {
+		getEndPosition() {
 			return {
 				x: +this.node.getAttribute("x2"),
 				y: +this.node.getAttribute("y2")
@@ -3106,22 +3205,22 @@ var Kity = (function(exports) {
 	var Mask$1 = createClass$1("Mask", {
 		base: Shape$1,
 		mixins: [ShapeContainer$1],
-		constructor: function() {
+		constructor() {
 			this.callBase("mask");
 		},
-		mask: function(shape) {
+		mask(shape) {
 			shape.getNode().setAttribute("mask", "url(#" + this.getId() + ")");
 			return this;
 		}
 	});
-	extendClass$1(Shape$1, { maskWith: function(mask) {
+	extendClass$1(Shape$1, { maskWith(mask) {
 		mask.mask(this);
 		return this;
 	} });
 	// src/graphic/viewbox.js
 	var viewbox_default = createClass$1("ViewBox", {
-		getViewBox: function() {
-			var attr = this.node.getAttribute("viewBox");
+		getViewBox() {
+			let attr = this.node.getAttribute("viewBox");
 			if (attr === null) return {
 				x: 0,
 				y: 0,
@@ -3138,7 +3237,7 @@ var Kity = (function(exports) {
 				};
 			}
 		},
-		setViewBox: function(x, y, width, height) {
+		setViewBox(x, y, width, height) {
 			this.node.setAttribute("viewBox", [
 				x,
 				y,
@@ -3152,11 +3251,11 @@ var Kity = (function(exports) {
 	var Marker$1 = createClass$1("Marker", {
 		base: resource_default,
 		mixins: [ShapeContainer$1, viewbox_default],
-		constructor: function() {
+		constructor() {
 			this.callBase("marker");
 			this.setOrient("auto");
 		},
-		setRef: function(x, y) {
+		setRef(x, y) {
 			if (arguments.length === 1) {
 				y = x.y;
 				x = x.x;
@@ -3165,32 +3264,32 @@ var Kity = (function(exports) {
 			this.node.setAttribute("refY", y);
 			return this;
 		},
-		getRef: function() {
+		getRef() {
 			return new Point$1(+this.node.getAttribute("refX"), +this.node.getAttribute("refY"));
 		},
-		setWidth: function(width) {
+		setWidth(width) {
 			this.node.setAttribute("markerWidth", this.width = width);
 			return this;
 		},
-		setOrient: function(orient) {
+		setOrient(orient) {
 			this.node.setAttribute("orient", this.orient = orient);
 			return this;
 		},
-		getOrient: function() {
+		getOrient() {
 			return this.orient;
 		},
-		getWidth: function() {
+		getWidth() {
 			return +this.width;
 		},
-		setHeight: function(height) {
+		setHeight(height) {
 			this.node.setAttribute("markerHeight", this.height = height);
 			return this;
 		},
-		getHeight: function() {
+		getHeight() {
 			return +this.height;
 		}
 	});
-	extendClass$1(path_default, { setMarker: function(marker, pos) {
+	extendClass$1(path_default, { setMarker(marker, pos) {
 		pos = pos || "end";
 		if (!marker) this.node.removeAttribute("marker-" + pos);
 		else this.node.setAttribute("marker-" + pos, marker.toString());
@@ -3198,23 +3297,23 @@ var Kity = (function(exports) {
 	} });
 	// src/graphic/palette.js
 	var Palette$1 = createClass$1("Palette", {
-		constructor: function() {
+		constructor() {
 			this.color = {};
 		},
-		get: function(name) {
-			var colorValue = this.color[name] || standardcolor_default.EXTEND_STANDARD[name] || standardcolor_default.COLOR_STANDARD[name] || "";
+		get(name) {
+			const colorValue = this.color[name] || standardcolor_default.EXTEND_STANDARD[name] || standardcolor_default.COLOR_STANDARD[name] || "";
 			if (colorValue) return new Color$1(colorValue);
 			return null;
 		},
-		getColorValue: function(name) {
+		getColorValue(name) {
 			return this.color[name] || standardcolor_default.EXTEND_STANDARD[name] || standardcolor_default.COLOR_STANDARD[name] || "";
 		},
-		add: function(name, value) {
+		add(name, value) {
 			if (typeof value === "string") this.color[name] = new Color$1(value).toRGBA();
 			else this.color[name] = value.toRGBA();
 			return value;
 		},
-		remove: function(name) {
+		remove(name) {
 			if (this.color.hasOwnProperty(name)) {
 				delete this.color[name];
 				return true;
@@ -3223,20 +3322,20 @@ var Kity = (function(exports) {
 		}
 	});
 	utils.extend(Palette$1, {
-		getColor: function(name) {
-			var colorValue = standardcolor_default.EXTEND_STANDARD[name] || standardcolor_default.COLOR_STANDARD[name];
+		getColor(name) {
+			const colorValue = standardcolor_default.EXTEND_STANDARD[name] || standardcolor_default.COLOR_STANDARD[name];
 			if (colorValue) return new Color$1(colorValue);
 			return null;
 		},
-		getColorValue: function(name) {
+		getColorValue(name) {
 			return standardcolor_default.EXTEND_STANDARD[name] || standardcolor_default.COLOR_STANDARD[name] || "";
 		},
-		addColor: function(name, value) {
+		addColor(name, value) {
 			if (typeof value === "string") standardcolor_default.EXTEND_STANDARD[name] = new Color$1(value).toRGBA();
 			else standardcolor_default.EXTEND_STANDARD[name] = value.toRGBA();
 			return value;
 		},
-		removeColor: function(name) {
+		removeColor(name) {
 			if (standardcolor_default.EXTEND_STANDARD.hasOwnProperty(name)) {
 				delete standardcolor_default.EXTEND_STANDARD[name];
 				return true;
@@ -3252,7 +3351,7 @@ var Kity = (function(exports) {
 			styled_default,
 			viewbox_default
 		],
-		constructor: function(container) {
+		constructor(container) {
 			this.callBase();
 			this.node = this.createSVGNode();
 			this.node.paper = this;
@@ -3263,40 +3362,40 @@ var Kity = (function(exports) {
 			if (container) this.renderTo(container);
 			this.callMixin();
 		},
-		renderTo: function(container) {
+		renderTo(container) {
 			if (utils.isString(container)) container = document.getElementById(container);
 			this.container = container;
 			container.appendChild(this.node);
 		},
-		createSVGNode: function() {
-			var node = svg.createNode("svg");
+		createSVGNode() {
+			const node = svg.createNode("svg");
 			node.setAttribute("xmlns", "http://www.w3.org/2000/svg");
 			node.setAttribute("xmlns:xlink", "http://www.w3.org/1999/xlink");
 			node.setAttribute("version", "1.1");
 			return node;
 		},
-		getNode: function() {
+		getNode() {
 			return this.node;
 		},
-		getContainer: function() {
+		getContainer() {
 			return this.container;
 		},
-		getWidth: function() {
+		getWidth() {
 			return this.node.clientWidth;
 		},
-		setWidth: function(width) {
+		setWidth(width) {
 			this.node.setAttribute("width", width);
 			return this;
 		},
-		getHeight: function() {
+		getHeight() {
 			return this.node.clientHeight;
 		},
-		setHeight: function(height) {
+		setHeight(height) {
 			this.node.setAttribute("height", height);
 			return this;
 		},
-		setViewPort: function(cx, cy, zoom) {
-			var viewport, box;
+		setViewPort(cx, cy, zoom) {
+			let viewport;
 			if (arguments.length == 1) {
 				viewport = arguments[0];
 				cx = viewport.center.x;
@@ -3304,9 +3403,9 @@ var Kity = (function(exports) {
 				zoom = viewport.zoom;
 			}
 			zoom = zoom || 1;
-			box = this.getViewBox();
-			var matrix = new Matrix$1();
-			var dx = box.x + box.width / 2 - cx, dy = box.y + box.height / 2 - cy;
+			const box = this.getViewBox();
+			const matrix = new Matrix$1();
+			const dx = box.x + box.width / 2 - cx, dy = box.y + box.height / 2 - cy;
 			matrix.translate(-cx, -cy);
 			matrix.scale(zoom);
 			matrix.translate(cx, cy);
@@ -3325,9 +3424,9 @@ var Kity = (function(exports) {
 			};
 			return this;
 		},
-		getViewPort: function() {
+		getViewPort() {
 			if (!this.viewport) {
-				var box = this.getViewBox();
+				const box = this.getViewBox();
 				return {
 					zoom: 1,
 					center: {
@@ -3342,43 +3441,43 @@ var Kity = (function(exports) {
 			}
 			return this.viewport;
 		},
-		getViewPortMatrix: function() {
+		getViewPortMatrix() {
 			return Matrix$1.parse(this.shapeNode.getAttribute("transform"));
 		},
-		getViewPortTransform: function() {
-			var m = this.shapeNode.getCTM();
+		getViewPortTransform() {
+			const m = this.shapeNode.getCTM();
 			return new Matrix$1(m.a, m.b, m.c, m.d, m.e, m.f);
 		},
-		getTransform: function() {
+		getTransform() {
 			return this.getViewPortTransform().reverse();
 		},
-		addResource: function(resource) {
+		addResource(resource) {
 			this.resources.appendItem(resource);
 			if (resource.node) this.resourceNode.appendChild(resource.node);
 			return this;
 		},
-		removeResource: function(resource) {
+		removeResource(resource) {
 			if (resource.remove) resource.remove();
 			if (resource.node) this.resourceNode.removeChild(resource.node);
 			return this;
 		},
-		getPaper: function() {
+		getPaper() {
 			return this;
 		}
 	});
 	extendClass$1(Shape$1, {
-		getPaper: function() {
-			var parent = this.container;
+		getPaper() {
+			let parent = this.container;
 			while (parent && parent instanceof Paper$1 === false) parent = parent.container;
 			return parent;
 		},
-		isAttached: function() {
+		isAttached() {
 			return !!this.getPaper();
 		},
-		whenPaperReady: function(fn) {
-			var me = this;
+		whenPaperReady(fn) {
+			const me = this;
 			function check() {
-				var paper = me.getPaper();
+				const paper = me.getPaper();
 				if (paper && fn) fn.call(me, paper);
 				return paper;
 			}
@@ -3395,40 +3494,40 @@ var Kity = (function(exports) {
 	var pattern_default = createClass$1("PatternBrush", {
 		base: resource_default,
 		mixins: [ShapeContainer$1],
-		constructor: function(paper) {
+		constructor(paper) {
 			this.callBase("pattern", paper);
 			this.node.setAttribute("patternUnits", "userSpaceOnUse");
 		},
-		setX: function(x) {
+		setX(x) {
 			this.x = x;
 			this.node.setAttribute("x", x);
 			return this;
 		},
-		setY: function(y) {
+		setY(y) {
 			this.y = y;
 			this.node.setAttribute("y", y);
 			return this;
 		},
-		setWidth: function(width) {
+		setWidth(width) {
 			this.width = width;
 			this.node.setAttribute("width", width);
 			return this;
 		},
-		setHeight: function(height) {
+		setHeight(height) {
 			this.height = height;
 			this.node.setAttribute("height", height);
 			return this;
 		},
-		getWidth: function() {
+		getWidth() {
 			return this.width;
 		},
-		getHeight: function() {
+		getHeight() {
 			return this.height;
 		}
 	});
 	// src/graphic/pen.js
 	var pen_default = createClass$1("Pen", {
-		constructor: function(brush, width) {
+		constructor(brush, width) {
 			this.brush = brush;
 			this.width = width || 1;
 			this.linecap = null;
@@ -3436,55 +3535,55 @@ var Kity = (function(exports) {
 			this.dashArray = null;
 			this.opacity = 1;
 		},
-		getBrush: function() {
+		getBrush() {
 			return this.brush;
 		},
-		setBrush: function(brush) {
+		setBrush(brush) {
 			this.brush = brush;
 			return this;
 		},
-		setColor: function(color) {
+		setColor(color) {
 			return this.setBrush(color);
 		},
-		getColor: function() {
+		getColor() {
 			return this.brush instanceof Color$1 ? this.brush : null;
 		},
-		getWidth: function() {
+		getWidth() {
 			return this.width;
 		},
-		setWidth: function(width) {
+		setWidth(width) {
 			this.width = width;
 			return this;
 		},
-		getOpacity: function() {
+		getOpacity() {
 			return this.opacity;
 		},
-		setOpacity: function(opacity) {
+		setOpacity(opacity) {
 			this.opacity = opacity;
 		},
-		getLineCap: function() {
+		getLineCap() {
 			return this.linecap;
 		},
-		setLineCap: function(linecap) {
+		setLineCap(linecap) {
 			this.linecap = linecap;
 			return this;
 		},
-		getLineJoin: function() {
+		getLineJoin() {
 			return this.linejoin;
 		},
-		setLineJoin: function(linejoin) {
+		setLineJoin(linejoin) {
 			this.linejoin = linejoin;
 			return this;
 		},
-		getDashArray: function() {
+		getDashArray() {
 			return this.dashArray;
 		},
-		setDashArray: function(dashArray) {
+		setDashArray(dashArray) {
 			this.dashArray = dashArray;
 			return this;
 		},
-		stroke: function(shape) {
-			var node = shape.node;
+		stroke(shape) {
+			const node = shape.node;
 			node.setAttribute("stroke", this.brush.toString());
 			node.setAttribute("stroke-width", this.getWidth());
 			if (this.getOpacity() < 1) node.setAttribute("stroke-opacity", this.getOpacity());
@@ -3497,23 +3596,23 @@ var Kity = (function(exports) {
 	var poly_default = createClass$1("Poly", {
 		base: path_default,
 		mixins: [pointcontainer_default],
-		constructor: function(points, closeable) {
+		constructor(points, closeable) {
 			this.callBase();
 			this.closeable = !!closeable;
 			this.setPoints(points || []);
 			this.changeable = true;
 			this.update();
 		},
-		onContainerChanged: function() {
+		onContainerChanged() {
 			if (this.changeable) this.update();
 		},
-		update: function() {
-			var drawer = this.getDrawer(), points = this.getPoints();
+		update() {
+			const drawer = this.getDrawer(), points = this.getPoints();
 			drawer.clear();
 			if (!points.length) return this;
 			drawer.moveTo(points[0]);
-			for (var i = 1, point, len = points.length; i < len; i++) {
-				point = points[i];
+			for (let i = 1; i < points.length; i++) {
+				const point = points[i];
 				drawer.lineTo(point);
 			}
 			if (this.closeable && points.length > 2) drawer.close();
@@ -3523,55 +3622,56 @@ var Kity = (function(exports) {
 	// src/graphic/polygon.js
 	var polygon_default = createClass$1("Polygon", {
 		base: poly_default,
-		constructor: function(points) {
+		constructor(points) {
 			this.callBase(points, true);
 		}
 	});
 	// src/graphic/polyline.js
 	var polyline_default = createClass$1("Polyline", {
 		base: poly_default,
-		constructor: function(points) {
+		constructor(points) {
 			this.callBase(points);
 		}
 	});
 	// src/graphic/sweep.js
 	var sweep_default = createClass$1("Sweep", {
 		base: path_default,
-		constructor: function(sectionArray, angle, angleOffset) {
+		constructor(sectionArray, angle, angleOffset) {
 			this.callBase();
 			this.sectionArray = sectionArray || [];
 			this.angle = angle || 0;
 			this.angleOffset = angleOffset || 0;
 			this.draw();
 		},
-		getSectionArray: function() {
+		getSectionArray() {
 			return this.sectionArray;
 		},
-		setSectionArray: function(value) {
+		setSectionArray(value) {
 			this.sectionArray = value;
 			return this.draw();
 		},
-		getAngle: function() {
+		getAngle() {
 			return this.angle;
 		},
-		setAngle: function(value) {
+		setAngle(value) {
 			this.angle = value;
 			return this.draw();
 		},
-		getAngleOffset: function() {
+		getAngleOffset() {
 			return this.angleOffset;
 		},
-		setAngleOffset: function(value) {
+		setAngleOffset(value) {
 			this.angleOffset = value;
 			return this.draw();
 		},
-		draw: function() {
-			var sectionArray = this.sectionArray, i = 0;
+		draw() {
+			const sectionArray = this.sectionArray;
+			let i = 0;
 			for (; i < sectionArray.length; i += 2) this.drawSection(sectionArray[i], sectionArray[i + 1]);
 			return this;
 		},
-		drawSection: function(from, to) {
-			var angleLength = this.angle && (this.angle % 360 ? this.angle % 360 : 360), angleStart = this.angleOffset, angleHalf = angleStart + angleLength / 2, angleEnd = angleStart + angleLength, sweepFlag = angleLength < 0 ? 0 : 1, drawer = this.getDrawer();
+		drawSection(from, to) {
+			const angleLength = this.angle && (this.angle % 360 ? this.angle % 360 : 360), angleStart = this.angleOffset, angleHalf = angleStart + angleLength / 2, angleEnd = angleStart + angleLength, sweepFlag = angleLength < 0 ? 0 : 1, drawer = this.getDrawer();
 			drawer.redraw();
 			if (angleLength === 0) {
 				drawer.done();
@@ -3595,64 +3695,64 @@ var Kity = (function(exports) {
 	// src/graphic/pie.js
 	var pie_default = createClass$1({
 		base: sweep_default,
-		constructor: function(radius, angle, angleOffset) {
+		constructor(radius, angle, angleOffset) {
 			this.callBase([0, radius], angle, angleOffset);
 		},
-		getRadius: function() {
+		getRadius() {
 			return this.getSectionArray()[1];
 		},
-		setRadius: function(radius) {
+		setRadius(radius) {
 			this.setSectionArray([0, radius]);
 		}
 	});
 	// src/graphic/radialgradient.js
 	var radialgradient_default = createClass$1("RadialGradientBrush", {
 		base: gradient_default,
-		constructor: function(paper) {
+		constructor(paper) {
 			this.callBase("radialGradient", paper);
 			this.setCenter(.5, .5);
 			this.setFocal(.5, .5);
 			this.setRadius(.5);
 		},
-		setCenter: function(cx, cy) {
+		setCenter(cx, cy) {
 			this.node.setAttribute("cx", cx);
 			this.node.setAttribute("cy", cy);
 			return this;
 		},
-		getCenter: function() {
+		getCenter() {
 			return {
 				x: +this.node.getAttribute("cx"),
 				y: +this.node.getAttribute("cy")
 			};
 		},
-		setFocal: function(fx, fy) {
+		setFocal(fx, fy) {
 			this.node.setAttribute("fx", fx);
 			this.node.setAttribute("fy", fy);
 			return this;
 		},
-		getFocal: function() {
+		getFocal() {
 			return {
 				x: +this.node.getAttribute("fx"),
 				y: +this.node.getAttribute("fy")
 			};
 		},
-		setRadius: function(r) {
+		setRadius(r) {
 			this.node.setAttribute("r", r);
 			return this;
 		},
-		getRadius: function() {
+		getRadius() {
 			return +this.node.getAttribute("r");
 		}
 	});
 	// src/graphic/rect.js
 	var RectUtils = {};
-	utils.extend(RectUtils, { formatRadius: function(width, height, radius) {
-		var minValue = Math.floor(Math.min(width / 2, height / 2));
+	utils.extend(RectUtils, { formatRadius(width, height, radius) {
+		const minValue = Math.floor(Math.min(width / 2, height / 2));
 		return Math.min(minValue, radius);
 	} });
 	var Rect$1 = createClass$1("Rect", {
 		base: path_default,
-		constructor: function(width, height, x, y, radius) {
+		constructor(width, height, x, y, radius) {
 			this.callBase();
 			this.x = x || 0;
 			this.y = y || 0;
@@ -3661,9 +3761,13 @@ var Kity = (function(exports) {
 			this.radius = RectUtils.formatRadius(this.width, this.height, radius || 0);
 			this.update();
 		},
-		update: function() {
-			var x = this.x, y = this.y, w = this.width, h = this.height, r = this.radius;
-			var drawer = this.getDrawer().redraw();
+		update() {
+			const x = this.x;
+			const y = this.y;
+			let w = this.width;
+			let h = this.height;
+			const r = this.radius;
+			const drawer = this.getDrawer().redraw();
 			if (!r) {
 				drawer.push("M", x, y);
 				drawer.push("h", w);
@@ -3687,42 +3791,42 @@ var Kity = (function(exports) {
 			drawer.done();
 			return this;
 		},
-		setWidth: function(width) {
+		setWidth(width) {
 			this.width = width;
 			return this.update();
 		},
-		setHeight: function(height) {
+		setHeight(height) {
 			this.height = height;
 			return this.update();
 		},
-		setSize: function(width, height) {
+		setSize(width, height) {
 			this.width = width;
 			this.height = height;
 			return this.update();
 		},
-		setBox: function(box) {
+		setBox(box) {
 			this.x = box.x;
 			this.y = box.y;
 			this.width = box.width;
 			this.height = box.height;
 			return this.update();
 		},
-		getBox: function() {
+		getBox() {
 			return new Box$1(this.x, this.y, this.width, this.height);
 		},
-		getRadius: function() {
+		getRadius() {
 			return this.radius;
 		},
-		setRadius: function(radius) {
+		setRadius(radius) {
 			this.radius = RectUtils.formatRadius(this.width, this.height, radius || 0);
 			return this.update();
 		},
-		getPosition: function() {
+		getPosition() {
 			return new Point$1(this.x, this.y);
 		},
-		setPosition: function(x, y) {
+		setPosition(x, y) {
 			if (arguments.length == 1) {
-				var p = Point$1.parse(arguments[0]);
+				const p = Point$1.parse(arguments[0]);
 				y = p.y;
 				x = p.x;
 			}
@@ -3730,23 +3834,23 @@ var Kity = (function(exports) {
 			this.y = y;
 			return this.update();
 		},
-		getWidth: function() {
+		getWidth() {
 			return this.width;
 		},
-		getHeight: function() {
+		getHeight() {
 			return this.height;
 		},
-		getPositionX: function() {
+		getPositionX() {
 			return this.x;
 		},
-		getPositionY: function() {
+		getPositionY() {
 			return this.y;
 		},
-		setPositionX: function(x) {
+		setPositionX(x) {
 			this.x = x;
 			return this.update();
 		},
-		setPositionY: function(y) {
+		setPositionY(y) {
 			this.y = y;
 			return this.update();
 		}
@@ -3754,7 +3858,7 @@ var Kity = (function(exports) {
 	// src/graphic/regularpolygon.js
 	var regularpolygon_default = createClass$1("RegularPolygon", {
 		base: path_default,
-		constructor: function(side, radius, x, y) {
+		constructor(side, radius, x, y) {
 			this.callBase();
 			this.radius = radius || 0;
 			this.side = Math.max(side || 3, 3);
@@ -3767,22 +3871,26 @@ var Kity = (function(exports) {
 			this.center = new Point$1(x, y);
 			this.draw();
 		},
-		getSide: function() {
+		getSide() {
 			return this.side;
 		},
-		setSide: function(side) {
+		setSide(side) {
 			this.side = side;
 			return this.draw();
 		},
-		getRadius: function() {
+		getRadius() {
 			return this.radius;
 		},
-		setRadius: function(radius) {
+		setRadius(radius) {
 			this.radius = radius;
 			return this.draw();
 		},
-		draw: function() {
-			var radius = this.radius, side = this.side, step = Math.PI * 2 / side, drawer = this.getDrawer(), i;
+		draw() {
+			const radius = this.radius;
+			const side = this.side;
+			const step = Math.PI * 2 / side;
+			const drawer = this.getDrawer();
+			let i;
 			drawer.clear();
 			drawer.moveTo(Point$1.fromPolar(radius, Math.PI / 2, "rad").offset(this.center));
 			for (i = 0; i <= side; i++) drawer.lineTo(Point$1.fromPolar(radius, step * i + Math.PI / 2, "rad").offset(this.center));
@@ -3793,19 +3901,19 @@ var Kity = (function(exports) {
 	// src/graphic/ring.js
 	var ring_default = createClass$1({
 		base: sweep_default,
-		constructor: function(innerRadius, outerRadius) {
+		constructor(innerRadius, outerRadius) {
 			this.callBase([innerRadius, outerRadius], 360, 0);
 		},
-		getInnerRadius: function() {
+		getInnerRadius() {
 			return this.getSectionArray()[0];
 		},
-		getOuterRadius: function() {
+		getOuterRadius() {
 			return this.getSectionArray()[1];
 		},
-		setInnerRadius: function(value) {
+		setInnerRadius(value) {
 			this.setSectionArray([value, this.getOuterRadius()]);
 		},
-		setOuterRadius: function(value) {
+		setOuterRadius(value) {
 			this.setSectionArray([this.getInnerRadius(), value]);
 		}
 	});
@@ -3820,7 +3928,7 @@ var Kity = (function(exports) {
 	};
 	var star_default = createClass$1("Star", {
 		base: path_default,
-		constructor: function(vertex, radius, shrink, offset, angleOffset) {
+		constructor(vertex, radius, shrink, offset, angleOffset) {
 			this.callBase();
 			this.vertex = vertex || 3;
 			this.radius = radius || 0;
@@ -3829,43 +3937,52 @@ var Kity = (function(exports) {
 			this.angleOffset = angleOffset || 0;
 			this.draw();
 		},
-		getVertex: function() {
+		getVertex() {
 			return this.vertex;
 		},
-		setVertex: function(value) {
+		setVertex(value) {
 			this.vertex = value;
 			return this.draw();
 		},
-		getRadius: function() {
+		getRadius() {
 			return this.radius;
 		},
-		setRadius: function(value) {
+		setRadius(value) {
 			this.radius = value;
 			return this.draw();
 		},
-		getShrink: function() {
+		getShrink() {
 			return this.shrink;
 		},
-		setShrink: function(value) {
+		setShrink(value) {
 			this.shrink = value;
 			return this.draw();
 		},
-		getOffset: function() {
+		getOffset() {
 			return this.offset;
 		},
-		setOffset: function(value) {
+		setOffset(value) {
 			this.offset = value;
 			return this.draw();
 		},
-		getAngleOffset: function() {
+		getAngleOffset() {
 			return this.angleOffset;
 		},
-		setAngleOffset: function(value) {
+		setAngleOffset(value) {
 			this.angleOffset = value;
 			return this.draw();
 		},
-		draw: function() {
-			var innerRadius = this.radius, outerRadius = this.radius * (this.shrink || defaultRatioForStar[this.vertex] || .5), vertex = this.vertex, offset = this.offset, angleStart = 90, angleStep = 180 / vertex, angleOffset = this.angleOffset, drawer = this.getDrawer(), i, angle;
+		draw() {
+			const innerRadius = this.radius;
+			const outerRadius = this.radius * (this.shrink || defaultRatioForStar[this.vertex] || .5);
+			const vertex = this.vertex;
+			const offset = this.offset;
+			const angleStart = 90;
+			const angleStep = 180 / vertex;
+			const angleOffset = this.angleOffset;
+			const drawer = this.getDrawer();
+			let i;
+			let angle;
 			drawer.clear();
 			drawer.moveTo(Point$1.fromPolar(outerRadius, angleStart));
 			for (i = 1; i <= vertex * 2; i++) {
@@ -3879,78 +3996,78 @@ var Kity = (function(exports) {
 	// src/graphic/textcontent.js
 	var textcontent_default = createClass$1("TextContent", {
 		base: Shape$1,
-		constructor: function(nodeType) {
+		constructor(nodeType) {
 			this.callBase(nodeType);
 			this.shapeNode = this.shapeNode || this.node;
 			this.shapeNode.setAttribute("text-rendering", "geometricPrecision");
 		},
-		clearContent: function() {
+		clearContent() {
 			while (this.shapeNode.firstChild) this.shapeNode.removeChild(this.shapeNode.firstChild);
 			return this;
 		},
-		setContent: function(content) {
+		setContent(content) {
 			this.shapeNode.textContent = content;
 			return this;
 		},
-		getContent: function() {
+		getContent() {
 			return this.shapeNode.textContent;
 		},
-		appendContent: function(content) {
+		appendContent(content) {
 			this.shapeNode.textContent += content;
 			return this;
 		},
-		setSize: function(value) {
+		setSize(value) {
 			return this.setFontSize(value);
 		},
-		setFontSize: function(value) {
+		setFontSize(value) {
 			return this.setFont({ size: value });
 		},
-		setFontFamily: function(value) {
+		setFontFamily(value) {
 			return this.setFont({ family: value });
 		},
-		setFontBold: function(bold) {
+		setFontBold(bold) {
 			return this.setFont({ weight: bold ? "bold" : "normal" });
 		},
-		setFontItalic: function(italic) {
+		setFontItalic(italic) {
 			return this.setFont({ style: italic ? "italic" : "normal" });
 		},
-		setFont: function(font) {
-			var node = this.node;
+		setFont(font) {
+			const node = this.node;
 			[
 				"family",
 				"size",
 				"weight",
 				"style"
-			].forEach(function(section) {
+			].forEach((section) => {
 				if (font[section] === null) node.removeAttribute("font-" + section);
 				else if (font[section]) node.setAttribute("font-" + section, font[section]);
 			});
 			return this;
 		},
-		getExtentOfChar: function(index) {
+		getExtentOfChar(index) {
 			return this.node.getExtentOfChar(index);
 		},
-		getRotationOfChar: function(index) {
+		getRotationOfChar(index) {
 			return this.node.getRotationOfChar(index);
 		},
-		getCharNumAtPosition: function(x, y) {
+		getCharNumAtPosition(x, y) {
 			return this.node.getCharNumAtPosition(this.node.viewportElement.createSVGPoint(x, y));
 		}
 	});
 	// src/graphic/text.js
 	var offsetHash = {};
 	function getTextBoundOffset(text) {
-		var font = text._cachedFontHash;
+		const font = text._cachedFontHash;
 		if (offsetHash[font]) return offsetHash[font];
-		var textContent = text.getContent();
+		const textContent = text.getContent();
 		text.setContent("百度Fex");
-		var bbox = text.getBoundaryBox(), y = text.getY();
+		const bbox = text.getBoundaryBox(), y = text.getY();
 		if (!bbox.height) return {
 			top: 0,
 			bottom: 0,
 			middle: 0
 		};
-		var topOffset = y - bbox.y + +text.node.getAttribute("dy"), bottomOffset = topOffset - bbox.height;
+		const topOffset = y - bbox.y + +text.node.getAttribute("dy"), bottomOffset = topOffset - bbox.height;
 		text.setContent(textContent);
 		return offsetHash[font] = {
 			top: topOffset,
@@ -3961,16 +4078,16 @@ var Kity = (function(exports) {
 	var text_default = createClass$1("Text", {
 		base: textcontent_default,
 		mixins: [ShapeContainer$1],
-		constructor: function(content) {
+		constructor(content) {
 			this.callBase("text");
 			if (content !== void 0) this.setContent(content);
 			this._buildFontHash();
 		},
-		fixPosition: function() {
+		fixPosition() {
 			if (!this.__fixedPosition) this.setVerticalAlign(this.getVerticalAlign());
 		},
-		_buildFontHash: function() {
-			var style = window.getComputedStyle(this.node);
+		_buildFontHash() {
+			const style = window.getComputedStyle(this.node);
 			this._cachedFontHash = [
 				style.fontFamily,
 				style.fontSize,
@@ -3980,35 +4097,35 @@ var Kity = (function(exports) {
 				style.fontWeight
 			].join("-");
 		},
-		_fontChanged: function(font) {
-			var last = this._lastFont;
-			var current = utils.extend({}, last, font);
+		_fontChanged(font) {
+			const last = this._lastFont;
+			const current = utils.extend({}, last, font);
 			if (!last) {
 				this._lastFont = font;
 				return true;
 			}
-			var changed = last.family != current.family || last.size != current.size || last.style != current.style || last.weight != current.weight;
+			const changed = last.family != current.family || last.size != current.size || last.style != current.style || last.weight != current.weight;
 			this._lastFont = current;
 			return changed;
 		},
-		setX: function(x) {
+		setX(x) {
 			this.node.setAttribute("x", x);
 			return this;
 		},
-		setPosition: function(x, y) {
+		setPosition(x, y) {
 			return this.setX(x).setY(y);
 		},
-		setY: function(y) {
+		setY(y) {
 			this.node.setAttribute("y", y);
 			return this;
 		},
-		getX: function() {
+		getX() {
 			return +this.node.getAttribute("x") || 0;
 		},
-		getY: function() {
+		getY() {
 			return +this.node.getAttribute("y") || 0;
 		},
-		setFont: function(font) {
+		setFont(font) {
 			this.callBase(font);
 			if (this._fontChanged(font)) {
 				this._buildFontHash();
@@ -4016,16 +4133,16 @@ var Kity = (function(exports) {
 			}
 			return this;
 		},
-		setTextAnchor: function(anchor) {
+		setTextAnchor(anchor) {
 			this.node.setAttribute("text-anchor", anchor);
 			return this;
 		},
-		getTextAnchor: function() {
+		getTextAnchor() {
 			return this.node.getAttribute("text-anchor") || "start";
 		},
-		setVerticalAlign: function(align) {
+		setVerticalAlign(align) {
 			this.whenPaperReady(function() {
-				var dy;
+				let dy;
 				switch (align) {
 					case "top":
 						dy = getTextBoundOffset(this).top;
@@ -4044,18 +4161,18 @@ var Kity = (function(exports) {
 			this.verticalAlign = align;
 			return this;
 		},
-		getVerticalAlign: function() {
+		getVerticalAlign() {
 			return this.verticalAlign || "baseline";
 		},
-		setStartOffset: function(offset) {
+		setStartOffset(offset) {
 			if (this.shapeNode != this.node) this.shapeNode.setAttribute("startOffset", offset * 100 + "%");
 		},
-		addSpan: function(span) {
+		addSpan(span) {
 			this.addShape(span);
 			return this;
 		},
-		setPath: function(path) {
-			var textpath = this.shapeNode;
+		setPath(path) {
+			let textpath = this.shapeNode;
 			if (this.shapeNode == this.node) {
 				textpath = this.shapeNode = svg.createNode("textPath");
 				while (this.node.firstChild) this.shapeNode.appendChild(this.node.firstChild);
@@ -4070,7 +4187,7 @@ var Kity = (function(exports) {
 	var textspan_default = createClass$1("TextSpan", {
 		base: textcontent_default,
 		mixins: [styled_default],
-		constructor: function(content) {
+		constructor(content) {
 			this.callBase("tspan");
 			this.setContent(content);
 		}
@@ -4078,23 +4195,23 @@ var Kity = (function(exports) {
 	// src/graphic/use.js
 	var Use$1 = createClass$1("Use", {
 		base: Shape$1,
-		constructor: function(shape) {
+		constructor(shape) {
 			this.callBase("use");
 			this.ref(shape);
 		},
-		ref: function(shape) {
+		ref(shape) {
 			if (!shape) {
 				this.node.removeAttributeNS(svg.xlink, "xlink:href");
 				return this;
 			}
-			var shapeId = shape.getId();
+			const shapeId = shape.getId();
 			if (shapeId) this.node.setAttributeNS(svg.xlink, "xlink:href", "#" + shapeId);
 			if (shape.node.getAttribute("fill") === "none") shape.node.removeAttribute("fill");
 			if (shape.node.getAttribute("stroke") === "none") shape.node.removeAttribute("stroke");
 			return this;
 		}
 	});
-	extendClass$1(Shape$1, { use: function() {
+	extendClass$1(Shape$1, { use() {
 		return new Use$1(this);
 	} });
 	// src/animate/frame.js
@@ -4108,36 +4225,36 @@ var Kity = (function(exports) {
 		if (pendingFrames.push(frame) === 1) frameRequestId = requestAnimationFrame(executePendingFrames);
 	}
 	function executePendingFrames() {
-		var frames = pendingFrames;
+		const frames = pendingFrames;
 		pendingFrames = [];
 		while (frames.length) executeFrame(frames.pop());
 		frameRequestId = 0;
 	}
 	function requestFrame$1(action) {
-		var frame = initFrame(action);
+		const frame = initFrame(action);
 		pushFrame(frame);
 		return frame;
 	}
 	function releaseFrame$1(frame) {
-		var index = pendingFrames.indexOf(frame);
+		const index = pendingFrames.indexOf(frame);
 		if (~index) pendingFrames.splice(index, 1);
 		if (pendingFrames.length === 0) cancelAnimationFrame(frameRequestId);
 	}
 	function initFrame(action) {
-		var frame = {
+		const frame = {
 			index: 0,
 			time: +new Date(),
 			elapsed: 0,
 			action,
-			next: function() {
+			next() {
 				pushFrame(frame);
 			}
 		};
 		return frame;
 	}
 	function executeFrame(frame) {
-		var time = +new Date();
-		var dur = time - frame.time;
+		const time = +new Date();
+		let dur = time - frame.time;
 		if (dur > 200) dur = 1e3 / 60;
 		frame.dur = dur;
 		frame.elapsed += dur;
@@ -4151,12 +4268,12 @@ var Kity = (function(exports) {
 	};
 	// src/animate/timeline.js
 	function getPercentValue(b, f, p) {
-		return utils.paralle(b, f, function(b, f) {
+		return utils.paralle(b, f, (b, f) => {
 			return b + (f - b) * p;
 		});
 	}
 	function getDelta(v1, v2) {
-		return utils.paralle(v1, v2, function(v1, v2) {
+		return utils.paralle(v1, v2, (v1, v2) => {
 			return v2 - v1;
 		});
 	}
@@ -4164,11 +4281,11 @@ var Kity = (function(exports) {
 		this.timeline = timeline;
 		this.target = timeline.target;
 		this.type = type;
-		for (var name in param) if (param.hasOwnProperty(name)) this[name] = param[name];
+		for (const name in param) if (param.hasOwnProperty(name)) this[name] = param[name];
 	}
 	var Timeline$1 = createClass$1("Timeline", {
 		mixins: [eventhandler_default],
-		constructor: function(animator, target, duration, easing) {
+		constructor(animator, target, duration, easing) {
 			this.callMixin();
 			this.target = target;
 			this.time = 0;
@@ -4180,36 +4297,36 @@ var Kity = (function(exports) {
 			this.setter = animator.setter;
 			this.status = "ready";
 		},
-		nextFrame: function(frame) {
+		nextFrame(frame) {
 			if (this.status != "playing") return;
 			this.time += frame.dur;
 			this.setValue(this.getValue());
 			if (this.time >= this.duration) this.timeUp();
 			frame.next();
 		},
-		getPlayTime: function() {
+		getPlayTime() {
 			return this.rollbacking ? this.duration - this.time : this.time;
 		},
-		getTimeProportion: function() {
+		getTimeProportion() {
 			return this.getPlayTime() / this.duration;
 		},
-		getValueProportion: function() {
+		getValueProportion() {
 			return this.easing(this.getPlayTime(), 0, 1, this.duration);
 		},
-		getValue: function() {
+		getValue() {
 			return getPercentValue(this.beginValue, this.finishValue, this.getValueProportion());
 		},
-		setValue: function(value) {
+		setValue(value) {
 			this.lastValue = this.currentValue;
 			this.currentValue = value;
 			this.setter.call(this.target, this.target, value, this);
 		},
-		getDelta: function() {
+		getDelta() {
 			this.lastValue = this.lastValue === void 0 ? this.beginValue : this.lastValue;
 			return getDelta(this.lastValue, this.currentValue);
 		},
-		play: function() {
-			var lastStatus = this.status;
+		play() {
+			const lastStatus = this.status;
 			this.status = "playing";
 			switch (lastStatus) {
 				case "ready":
@@ -4229,13 +4346,13 @@ var Kity = (function(exports) {
 			this.fire("play", new TimelineEvent(this, "play", { lastStatus }));
 			return this;
 		},
-		pause: function() {
+		pause() {
 			this.status = "paused";
 			this.fire("pause", new TimelineEvent(this, "pause"));
 			frame_default.releaseFrame(this.frame);
 			return this;
 		},
-		stop: function() {
+		stop() {
 			this.status = "stoped";
 			this.setValue(this.finishValue);
 			this.rollbacking = false;
@@ -4243,7 +4360,7 @@ var Kity = (function(exports) {
 			frame_default.releaseFrame(this.frame);
 			return this;
 		},
-		timeUp: function() {
+		timeUp() {
 			if (this.repeatOption) {
 				this.time = 0;
 				if (this.rollback) {
@@ -4259,16 +4376,16 @@ var Kity = (function(exports) {
 				else this.fire("repeat", new TimelineEvent(this, "repeat"));
 			} else this.finish();
 		},
-		finish: function() {
+		finish() {
 			this.setValue(this.finishValue);
 			this.status = "finished";
 			this.fire("finish", new TimelineEvent(this, "finish"));
 			frame_default.releaseFrame(this.frame);
 		},
-		decreaseRepeat: function() {
+		decreaseRepeat() {
 			if (this.repeatOption !== true) this.repeatOption--;
 		},
-		repeat: function(repeat, rollback) {
+		repeat(repeat, rollback) {
 			this.repeatOption = repeat;
 			this.rollback = rollback;
 			return this;
@@ -4278,90 +4395,90 @@ var Kity = (function(exports) {
 	Timeline$1.releaseFrame = frame_default.releaseFrame;
 	// src/animate/easing.js
 	var easings = {
-		linear: function(t, b, c, d) {
+		linear(t, b, c, d) {
 			return c * (t / d) + b;
 		},
-		swing: function(t, b, c, d) {
+		swing(t, b, c, d) {
 			return easings.easeOutQuad(t, b, c, d);
 		},
-		ease: function(t, b, c, d) {
+		ease(t, b, c, d) {
 			return easings.easeInOutCubic(t, b, c, d);
 		},
-		easeInQuad: function(t, b, c, d) {
+		easeInQuad(t, b, c, d) {
 			return c * (t /= d) * t + b;
 		},
-		easeOutQuad: function(t, b, c, d) {
+		easeOutQuad(t, b, c, d) {
 			return -c * (t /= d) * (t - 2) + b;
 		},
-		easeInOutQuad: function(t, b, c, d) {
+		easeInOutQuad(t, b, c, d) {
 			if ((t /= d / 2) < 1) return c / 2 * t * t + b;
 			return -c / 2 * (--t * (t - 2) - 1) + b;
 		},
-		easeInCubic: function(t, b, c, d) {
+		easeInCubic(t, b, c, d) {
 			return c * (t /= d) * t * t + b;
 		},
-		easeOutCubic: function(t, b, c, d) {
+		easeOutCubic(t, b, c, d) {
 			return c * ((t = t / d - 1) * t * t + 1) + b;
 		},
-		easeInOutCubic: function(t, b, c, d) {
+		easeInOutCubic(t, b, c, d) {
 			if ((t /= d / 2) < 1) return c / 2 * t * t * t + b;
 			return c / 2 * ((t -= 2) * t * t + 2) + b;
 		},
-		easeInQuart: function(t, b, c, d) {
+		easeInQuart(t, b, c, d) {
 			return c * (t /= d) * t * t * t + b;
 		},
-		easeOutQuart: function(t, b, c, d) {
+		easeOutQuart(t, b, c, d) {
 			return -c * ((t = t / d - 1) * t * t * t - 1) + b;
 		},
-		easeInOutQuart: function(t, b, c, d) {
+		easeInOutQuart(t, b, c, d) {
 			if ((t /= d / 2) < 1) return c / 2 * t * t * t * t + b;
 			return -c / 2 * ((t -= 2) * t * t * t - 2) + b;
 		},
-		easeInQuint: function(t, b, c, d) {
+		easeInQuint(t, b, c, d) {
 			return c * (t /= d) * t * t * t * t + b;
 		},
-		easeOutQuint: function(t, b, c, d) {
+		easeOutQuint(t, b, c, d) {
 			return c * ((t = t / d - 1) * t * t * t * t + 1) + b;
 		},
-		easeInOutQuint: function(t, b, c, d) {
+		easeInOutQuint(t, b, c, d) {
 			if ((t /= d / 2) < 1) return c / 2 * t * t * t * t * t + b;
 			return c / 2 * ((t -= 2) * t * t * t * t + 2) + b;
 		},
-		easeInSine: function(t, b, c, d) {
+		easeInSine(t, b, c, d) {
 			return -c * Math.cos(t / d * (Math.PI / 2)) + c + b;
 		},
-		easeOutSine: function(t, b, c, d) {
+		easeOutSine(t, b, c, d) {
 			return c * Math.sin(t / d * (Math.PI / 2)) + b;
 		},
-		easeInOutSine: function(t, b, c, d) {
+		easeInOutSine(t, b, c, d) {
 			return -c / 2 * (Math.cos(Math.PI * t / d) - 1) + b;
 		},
-		easeInExpo: function(t, b, c, d) {
+		easeInExpo(t, b, c, d) {
 			return t === 0 ? b : c * Math.pow(2, 10 * (t / d - 1)) + b;
 		},
-		easeOutExpo: function(t, b, c, d) {
+		easeOutExpo(t, b, c, d) {
 			return t == d ? b + c : c * (-Math.pow(2, -10 * t / d) + 1) + b;
 		},
-		easeInOutExpo: function(t, b, c, d) {
+		easeInOutExpo(t, b, c, d) {
 			if (t === 0) return b;
 			if (t == d) return b + c;
 			if ((t /= d / 2) < 1) return c / 2 * Math.pow(2, 10 * (t - 1)) + b;
 			return c / 2 * (-Math.pow(2, -10 * --t) + 2) + b;
 		},
-		easeInCirc: function(t, b, c, d) {
+		easeInCirc(t, b, c, d) {
 			return -c * (Math.sqrt(1 - (t /= d) * t) - 1) + b;
 		},
-		easeOutCirc: function(t, b, c, d) {
+		easeOutCirc(t, b, c, d) {
 			return c * Math.sqrt(1 - (t = t / d - 1) * t) + b;
 		},
-		easeInOutCirc: function(t, b, c, d) {
+		easeInOutCirc(t, b, c, d) {
 			if ((t /= d / 2) < 1) return -c / 2 * (Math.sqrt(1 - t * t) - 1) + b;
 			return c / 2 * (Math.sqrt(1 - (t -= 2) * t) + 1) + b;
 		},
-		easeInElastic: function(t, b, c, d) {
-			var s = 1.70158;
-			var p = 0;
-			var a = c;
+		easeInElastic(t, b, c, d) {
+			let s = 1.70158;
+			let p = 0;
+			let a = c;
 			if (t === 0) return b;
 			if ((t /= d) == 1) return b + c;
 			if (!p) p = d * .3;
@@ -4371,10 +4488,10 @@ var Kity = (function(exports) {
 			} else s = p / (2 * Math.PI) * Math.asin(c / a);
 			return -(a * Math.pow(2, 10 * (t -= 1)) * Math.sin((t * d - s) * (2 * Math.PI) / p)) + b;
 		},
-		easeOutElastic: function(t, b, c, d) {
-			var s = 1.70158;
-			var p = 0;
-			var a = c;
+		easeOutElastic(t, b, c, d) {
+			let s = 1.70158;
+			let p = 0;
+			let a = c;
 			if (t === 0) return b;
 			if ((t /= d) == 1) return b + c;
 			if (!p) p = d * .3;
@@ -4384,59 +4501,59 @@ var Kity = (function(exports) {
 			} else s = p / (2 * Math.PI) * Math.asin(c / a);
 			return a * Math.pow(2, -10 * t) * Math.sin((t * d - s) * (2 * Math.PI) / p) + c + b;
 		},
-		easeInOutElastic: function(t, b, c, d) {
-			var s = 1.70158;
-			var p = 0;
-			var a = c;
+		easeInOutElastic(t, b, c, d) {
+			let s = 1.70158;
+			let p = 0;
+			let a = c;
 			if (t === 0) return b;
 			if ((t /= d / 2) == 2) return b + c;
 			if (!p) p = d * (.3 * 1.5);
 			if (a < Math.abs(c)) {
 				a = c;
-				var s = p / 4;
-			} else var s = p / (2 * Math.PI) * Math.asin(c / a);
+				s = p / 4;
+			} else s = p / (2 * Math.PI) * Math.asin(c / a);
 			if (t < 1) return -.5 * (a * Math.pow(2, 10 * (t -= 1)) * Math.sin((t * d - s) * (2 * Math.PI) / p)) + b;
 			return a * Math.pow(2, -10 * (t -= 1)) * Math.sin((t * d - s) * (2 * Math.PI) / p) * .5 + c + b;
 		},
-		easeInBack: function(t, b, c, d, s) {
+		easeInBack(t, b, c, d, s) {
 			if (s == void 0) s = 1.70158;
 			return c * (t /= d) * t * ((s + 1) * t - s) + b;
 		},
-		easeOutBack: function(t, b, c, d, s) {
+		easeOutBack(t, b, c, d, s) {
 			if (s == void 0) s = 1.70158;
 			return c * ((t = t / d - 1) * t * ((s + 1) * t + s) + 1) + b;
 		},
-		easeInOutBack: function(t, b, c, d, s) {
+		easeInOutBack(t, b, c, d, s) {
 			if (s == void 0) s = 1.70158;
 			if ((t /= d / 2) < 1) return c / 2 * (t * t * (((s *= 1.525) + 1) * t - s)) + b;
 			return c / 2 * ((t -= 2) * t * (((s *= 1.525) + 1) * t + s) + 2) + b;
 		},
-		easeInBounce: function(t, b, c, d) {
+		easeInBounce(t, b, c, d) {
 			return c - easings.easeOutBounce(d - t, 0, c, d) + b;
 		},
-		easeOutBounce: function(t, b, c, d) {
+		easeOutBounce(t, b, c, d) {
 			if ((t /= d) < 1 / 2.75) return c * (7.5625 * t * t) + b;
 			else if (t < 2 / 2.75) return c * (7.5625 * (t -= 1.5 / 2.75) * t + .75) + b;
 			else if (t < 2.5 / 2.75) return c * (7.5625 * (t -= 2.25 / 2.75) * t + .9375) + b;
 			else return c * (7.5625 * (t -= 2.625 / 2.75) * t + .984375) + b;
 		},
-		easeInOutBounce: function(t, b, c, d) {
+		easeInOutBounce(t, b, c, d) {
 			if (t < d / 2) return easings.easeInBounce(t * 2, 0, c, d) * .5 + b;
 			return easings.easeOutBounce(t * 2 - d, 0, c, d) * .5 + c * .5 + b;
 		}
 	};
 	// src/animate/animator.js
 	function parseTime(str) {
-		var value = parseFloat(str, 10);
+		const value = parseFloat(str, 10);
 		if (/ms/.test(str)) return value;
 		if (/s/.test(str)) return value * 1e3;
 		if (/min/.test(str)) return value * 60 * 1e3;
 		return value;
 	}
 	var Animator$1 = createClass$1("Animator", {
-		constructor: function(beginValue, finishValue, setter) {
+		constructor(beginValue, finishValue, setter) {
 			if (arguments.length == 1) {
-				var opt = arguments[0];
+				const opt = arguments[0];
 				this.beginValue = opt.beginValue;
 				this.finishValue = opt.finishValue;
 				this.setter = opt.setter;
@@ -4446,7 +4563,7 @@ var Kity = (function(exports) {
 				this.setter = setter;
 			}
 		},
-		start: function(target, duration, easing, delay, callback) {
+		start(target, duration, easing, delay, callback) {
 			if (arguments.length === 2 && typeof duration == "object") {
 				easing = duration.easing;
 				delay = duration.delay;
@@ -4457,33 +4574,32 @@ var Kity = (function(exports) {
 				callback = delay;
 				delay = 0;
 			}
-			var timeline = this.create(target, duration, easing, callback);
+			const timeline = this.create(target, duration, easing, callback);
 			delay = parseTime(delay);
-			if (delay > 0) setTimeout(function() {
+			if (delay > 0) setTimeout(() => {
 				timeline.play();
 			}, delay);
 			else timeline.play();
 			return timeline;
 		},
-		create: function(target, duration, easing, callback) {
-			var timeline;
+		create(target, duration, easing, callback) {
 			duration = duration && parseTime(duration) || Animator$1.DEFAULT_DURATION;
 			easing = easing || Animator$1.DEFAULT_EASING;
 			if (typeof easing == "string") easing = easings[easing];
-			timeline = new Timeline$1(this, target, duration, easing);
+			const timeline = new Timeline$1(this, target, duration, easing);
 			if (typeof callback == "function") timeline.on("finish", callback);
 			return timeline;
 		},
-		reverse: function() {
+		reverse() {
 			return new Animator$1(this.finishValue, this.beginValue, this.setter);
 		}
 	});
 	Animator$1.DEFAULT_DURATION = 300;
 	Animator$1.DEFAULT_EASING = "linear";
 	extendClass$1(Shape$1, {
-		animate: function(animator, duration, easing, delay, callback) {
-			var queue = this._KityAnimateQueue = this._KityAnimateQueue || [];
-			var timeline = animator.create(this, duration, easing, callback);
+		animate(animator, duration, easing, delay, callback) {
+			const queue = this._KityAnimateQueue = this._KityAnimateQueue || [];
+			const timeline = animator.create(this, duration, easing, callback);
 			function dequeue() {
 				queue.shift();
 				if (queue.length) setTimeout(queue[0].t.play.bind(queue[0].t), queue[0].d);
@@ -4496,11 +4612,11 @@ var Kity = (function(exports) {
 			if (queue.length == 1) setTimeout(timeline.play.bind(timeline), delay);
 			return this;
 		},
-		timeline: function() {
+		timeline() {
 			return this._KityAnimateQueue[0].t;
 		},
-		stop: function() {
-			var queue = this._KityAnimateQueue;
+		stop() {
+			const queue = this._KityAnimateQueue;
 			if (queue) while (queue.length) queue.shift().t.stop();
 			return this;
 		}
@@ -4508,117 +4624,117 @@ var Kity = (function(exports) {
 	// src/animate/opacityanimator.js
 	var OpacityAnimator$1 = createClass$1("OpacityAnimator", {
 		base: Animator$1,
-		constructor: function(opacity) {
+		constructor(opacity) {
 			this.callBase({
-				beginValue: function(target) {
+				beginValue(target) {
 					return target.getOpacity();
 				},
 				finishValue: opacity,
-				setter: function(target, value) {
+				setter(target, value) {
 					target.setOpacity(value);
 				}
 			});
 		}
 	});
 	extendClass$1(Shape$1, {
-		fxOpacity: function(opacity, duration, easing, delay, callback) {
+		fxOpacity(opacity, duration, easing, delay, callback) {
 			return this.animate(new OpacityAnimator$1(opacity), duration, easing, delay, callback);
 		},
-		fadeTo: function() {
-			return this.fxOpacity.apply(this, arguments);
+		fadeTo(...args) {
+			return this.fxOpacity(...args);
 		},
-		fadeIn: function() {
-			return this.fxOpacity.apply(this, [1].concat([].slice.call(arguments)));
+		fadeIn(...args) {
+			return this.fxOpacity(1, ...args);
 		},
-		fadeOut: function() {
-			return this.fxOpacity.apply(this, [0].concat([].slice.call(arguments)));
+		fadeOut(...args) {
+			return this.fxOpacity(0, ...args);
 		}
 	});
 	// src/animate/rotateanimator.js
 	var RotateAnimator$1 = createClass$1("RotateAnimator", {
 		base: Animator$1,
-		constructor: function(deg) {
+		constructor(deg) {
 			this.callBase({
 				beginValue: 0,
 				finishValue: deg,
-				setter: function(target, value, timeline) {
-					var delta = timeline.getDelta();
+				setter(target, value, timeline) {
+					const delta = timeline.getDelta();
 					target.rotate(delta);
 				}
 			});
 		}
 	});
-	extendClass$1(Shape$1, { fxRotate: function(deg, duration, easing, delay, callback) {
+	extendClass$1(Shape$1, { fxRotate(deg, duration, easing, delay, callback) {
 		return this.animate(new RotateAnimator$1(deg), duration, easing, delay, callback);
 	} });
 	// src/animate/scaleanimator.js
 	var ScaleAnimator$1 = createClass$1("ScaleAnimator", {
 		base: Animator$1,
-		constructor: function(sx, sy) {
+		constructor(sx, sy) {
 			this.callBase({
 				beginValue: 0,
 				finishValue: 1,
-				setter: function(target, value, timeline) {
-					var delta = timeline.getDelta();
-					var kx = Math.pow(sx, delta);
-					var ky = Math.pow(sy, delta);
+				setter(target, value, timeline) {
+					const delta = timeline.getDelta();
+					const kx = Math.pow(sx, delta);
+					const ky = Math.pow(sy, delta);
 					target.scale(ky, kx);
 				}
 			});
 		}
 	});
-	extendClass$1(Shape$1, { fxScale: function(sx, sy, duration, easing, delay, callback) {
+	extendClass$1(Shape$1, { fxScale(sx, sy, duration, easing, delay, callback) {
 		return this.animate(new ScaleAnimator$1(sx, sy), duration, easing, delay, callback);
 	} });
 	// src/animate/translateanimator.js
 	var TranslateAnimator$1 = createClass$1("TranslateAnimator", {
 		base: Animator$1,
-		constructor: function(x, y) {
+		constructor(x, y) {
 			this.callBase({
 				x: 0,
 				y: 0
 			}, {
 				x,
 				y
-			}, function(target, value, timeline) {
-				var delta = timeline.getDelta();
+			}, (target, value, timeline) => {
+				const delta = timeline.getDelta();
 				target.translate(delta.x, delta.y);
 			});
 		}
 	});
-	extendClass$1(Shape$1, { fxTranslate: function(x, y, duration, easing, delay, callback) {
+	extendClass$1(Shape$1, { fxTranslate(x, y, duration, easing, delay, callback) {
 		return this.animate(new TranslateAnimator$1(x, y), duration, easing, delay, callback);
 	} });
 	// src/animate/pathanimator.js
 	var PathAnimator$1 = createClass$1("OpacityAnimator", {
 		base: Animator$1,
-		constructor: function(path) {
+		constructor(path) {
 			this.callBase({
-				beginValue: function(target) {
+				beginValue(target) {
 					this.beginPath = target.getPathData();
 					return 0;
 				},
 				finishValue: 1,
-				setter: function(target, value) {
+				setter(target, value) {
 					target.setPathData(g$1.pathTween(this.beginPath, path, value));
 				}
 			});
 		}
 	});
-	extendClass$1(path_default, { fxPath: function(path, duration, easing, delay, callback) {
+	extendClass$1(path_default, { fxPath(path, duration, easing, delay, callback) {
 		return this.animate(new PathAnimator$1(path), duration, easing, delay, callback);
 	} });
 	// src/animate/motionanimator.js
 	var MotionAnimator$1 = createClass$1("MotionAnimator", {
 		base: Animator$1,
-		constructor: function(path, doRotate) {
-			var me = this;
+		constructor(path, doRotate) {
+			const me = this;
 			this.callBase({
 				beginValue: 0,
 				finishValue: 1,
-				setter: function(target, value) {
-					var path = me.motionPath instanceof path_default ? me.motionPath.getPathData() : me.motionPath;
-					var point = g$1.pointAtPath(path, value);
+				setter(target, value) {
+					const path = me.motionPath instanceof path_default ? me.motionPath.getPathData() : me.motionPath;
+					const point = g$1.pointAtPath(path, value);
 					target.setTranslate(point.x, point.y);
 					if (this.doRotate) target.setRotate(point.tan.getAngle());
 				}
@@ -4627,45 +4743,45 @@ var Kity = (function(exports) {
 			this.motionPath = path;
 		}
 	});
-	extendClass$1(Shape$1, { motion: function(path, duration, easing, delay, callback) {
+	extendClass$1(Shape$1, { motion(path, duration, easing, delay, callback) {
 		return this.animate(new MotionAnimator$1(path), duration, easing, delay, callback);
 	} });
 	// src/filter/filter.js
 	var Filter$1 = createClass$1("Filter", {
 		mixins: [createClass$1("EffectContainer", {
 			base: container_default,
-			addEffect: function(_point, _pos) {
-				return this.addItem.apply(this, arguments);
+			addEffect(...args) {
+				return this.addItem(...args);
 			},
-			prependEffect: function() {
-				return this.prependItem.apply(this, arguments);
+			prependEffect(...args) {
+				return this.prependItem(...args);
 			},
-			appendEffect: function() {
-				return this.appendItem.apply(this, arguments);
+			appendEffect(...args) {
+				return this.appendItem(...args);
 			},
-			removeEffect: function(_pos) {
-				return this.removeItem.apply(this, arguments);
+			removeEffect(...args) {
+				return this.removeItem(...args);
 			},
-			addEffects: function() {
-				return this.addItems.apply(this, arguments);
+			addEffects(...args) {
+				return this.addItems(...args);
 			},
-			setEffects: function() {
-				return this.setItems.apply(this, arguments);
+			setEffects(...args) {
+				return this.setItems(...args);
 			},
-			getEffect: function() {
-				return this.getItem.apply(this, arguments);
+			getEffect(...args) {
+				return this.getItem(...args);
 			},
-			getEffects: function() {
-				return this.getItems.apply(this, arguments);
+			getEffects(...args) {
+				return this.getItems(...args);
 			},
-			getFirstEffect: function() {
-				return this.getFirstItem.apply(this, arguments);
+			getFirstEffect(...args) {
+				return this.getFirstItem(...args);
 			},
-			getLastEffect: function() {
-				return this.getLastItem.apply(this, arguments);
+			getLastEffect(...args) {
+				return this.getLastItem(...args);
 			},
-			handleAdd: function(effectItem, pos) {
-				var count = this.getEffects().length, nextEffectItem = this.getItem(pos + 1);
+			handleAdd(effectItem, pos) {
+				const count = this.getEffects().length, nextEffectItem = this.getItem(pos + 1);
 				if (count === pos + 1) {
 					this.node.appendChild(effectItem.getNode());
 					return;
@@ -4673,59 +4789,59 @@ var Kity = (function(exports) {
 				this.node.insertBefore(effectItem.getNode(), nextEffectItem.getNode());
 			}
 		})],
-		constructor: function(x, y, width, height) {
+		constructor(x, y, width, height) {
 			this.node = svg.createNode("filter");
 			if (x !== void 0) this.set("x", x);
 			if (y !== void 0) this.set("y", y);
 			if (width !== void 0) this.set("width", width);
 			if (height !== void 0) this.set("height", height);
 		},
-		getId: function() {
+		getId() {
 			return this.id;
 		},
-		setId: function(id) {
+		setId(id) {
 			this.node.id = id;
 			return this;
 		},
-		set: function(key, value) {
+		set(key, value) {
 			this.node.setAttribute(key, value);
 			return this;
 		},
-		get: function(key) {
+		get(key) {
 			return this.node.getAttribute(key);
 		},
-		getNode: function() {
+		getNode() {
 			return this.node;
 		}
 	});
-	extendClass$1(Shape$1, { applyFilter: function(filter) {
-		var filterId = filter.get("id");
+	extendClass$1(Shape$1, { applyFilter(filter) {
+		const filterId = filter.get("id");
 		if (filterId) this.node.setAttribute("filter", "url(#" + filterId + ")");
 		return this;
 	} });
 	// src/filter/effect/effect.js
 	var Effect$1 = createClass$1("Effect", {
-		constructor: function(type) {
+		constructor(type) {
 			this.node = svg.createNode(type);
 		},
-		getId: function() {
+		getId() {
 			return this.node.id;
 		},
-		setId: function(id) {
+		setId(id) {
 			this.node.id = id;
 			return this;
 		},
-		set: function(key, value) {
+		set(key, value) {
 			this.node.setAttribute(key, value);
 			return this;
 		},
-		get: function(key) {
+		get(key) {
 			return this.node.getAttribute(key);
 		},
-		getNode: function() {
+		getNode() {
 			return this.node;
 		},
-		toString: function() {
+		toString() {
 			return this.node.getAttribute("result") || "";
 		}
 	});
@@ -4745,7 +4861,7 @@ var Kity = (function(exports) {
 	// src/filter/effect/gaussianblureffect.js
 	var gaussianblureffect_default = createClass$1("GaussianblurEffect", {
 		base: Effect$1,
-		constructor: function(stdDeviation, input) {
+		constructor(stdDeviation, input) {
 			this.callBase(Effect$1.NAME_GAUSSIAN_BLUR);
 			this.set("stdDeviation", utils.getValue(stdDeviation, 1));
 			this.set("in", utils.getValue(input, Effect$1.INPUT_SOURCE_GRAPHIC));
@@ -4754,7 +4870,7 @@ var Kity = (function(exports) {
 	// src/filter/gaussianblurfilter.js
 	var gaussianblurfilter_default = createClass$1("GaussianblurFilter", {
 		base: Filter$1,
-		constructor: function(stdDeviation) {
+		constructor(stdDeviation) {
 			this.callBase();
 			this.addEffect(new gaussianblureffect_default(stdDeviation));
 		}
@@ -4762,7 +4878,7 @@ var Kity = (function(exports) {
 	// src/filter/effect/colormatrixeffect.js
 	var ColorMatrixEffect$1 = createClass$1("ColorMatrixEffect", {
 		base: Effect$1,
-		constructor: function(type, input) {
+		constructor(type, input) {
 			this.callBase(Effect$1.NAME_COLOR_MATRIX);
 			this.set("type", utils.getValue(type, ColorMatrixEffect$1.TYPE_MATRIX));
 			this.set("in", utils.getValue(input, Effect$1.INPUT_SOURCE_GRAPHIC));
@@ -4779,7 +4895,7 @@ var Kity = (function(exports) {
 	// src/filter/effect/compositeeffect.js
 	var CompositeEffect$1 = createClass$1("CompositeEffect", {
 		base: Effect$1,
-		constructor: function(operator, input, input2) {
+		constructor(operator, input, input2) {
 			this.callBase(Effect$1.NAME_COMPOSITE);
 			this.set("operator", utils.getValue(operator, CompositeEffect$1.OPERATOR_OVER));
 			if (input) this.set("in", input);
@@ -4797,7 +4913,7 @@ var Kity = (function(exports) {
 	// src/filter/effect/offseteffect.js
 	var offseteffect_default = createClass$1("OffsetEffect", {
 		base: Effect$1,
-		constructor: function(dx, dy, input) {
+		constructor(dx, dy, input) {
 			this.callBase(Effect$1.NAME_OFFSET);
 			this.set("dx", utils.getValue(dx, 0));
 			this.set("dy", utils.getValue(dy, 0));
@@ -4807,7 +4923,7 @@ var Kity = (function(exports) {
 	// src/filter/projectionfilter.js
 	var projectionfilter_default = createClass$1("ProjectionFilter", {
 		base: Filter$1,
-		constructor: function(stdDeviation, dx, dy) {
+		constructor(stdDeviation, dx, dy) {
 			this.callBase();
 			this.gaussianblurEffect = new gaussianblureffect_default(stdDeviation, Effect$1.INPUT_SOURCE_ALPHA);
 			this.gaussianblurEffect.set("result", "gaussianblur");
@@ -4822,43 +4938,44 @@ var Kity = (function(exports) {
 			this.compositeEffect = new CompositeEffect$1(CompositeEffect$1.OPERATOR_OVER, Effect$1.INPUT_SOURCE_GRAPHIC, this.colorMatrixEffect);
 			this.addEffect(this.compositeEffect);
 		},
-		setColor: function(color) {
-			var matrix = null, colorValue = [];
+		setColor(color) {
+			let matrix = null;
+			const colorValue = [];
 			if (utils.isString(color)) color = Color$1.parse(color);
 			if (!color) return this;
 			matrix = ColorMatrixEffect$1.MATRIX_EMPTY.split(" ");
 			colorValue.push(color.get("r"));
 			colorValue.push(color.get("g"));
 			colorValue.push(color.get("b"));
-			for (var i = 0, len = colorValue.length; i < len; i++) matrix[i * 5 + 3] = colorValue[i] / 255;
+			for (let i = 0, len = colorValue.length; i < len; i++) matrix[i * 5 + 3] = colorValue[i] / 255;
 			matrix[18] = color.get("a");
 			this.colorMatrixEffect.set("values", matrix.join(" "));
 			return this;
 		},
-		setOpacity: function(opacity) {
-			var matrix = this.colorMatrixEffect.get("values").split(" ");
+		setOpacity(opacity) {
+			const matrix = this.colorMatrixEffect.get("values").split(" ");
 			matrix[18] = opacity;
 			this.colorMatrixEffect.set("values", matrix.join(" "));
 			return this;
 		},
-		setOffset: function(dx, dy) {
+		setOffset(dx, dy) {
 			this.setOffsetX(dx);
 			this.setOffsetY(dy);
 		},
-		setOffsetX: function(dx) {
+		setOffsetX(dx) {
 			this.offsetEffect.set("dx", dx);
 		},
-		setOffsetY: function(dy) {
+		setOffsetY(dy) {
 			this.offsetEffect.set("dy", dy);
 		},
-		setDeviation: function(deviation) {
+		setDeviation(deviation) {
 			this.gaussianblurEffect.set("stdDeviation", deviation);
 		}
 	});
 	// src/filter/effect/convolvematrixeffect.js
 	var ConvolveMatrixEffect$1 = createClass$1("ConvolveMatrixEffect", {
 		base: Effect$1,
-		constructor: function(edgeMode, input) {
+		constructor(edgeMode, input) {
 			this.callBase(Effect$1.NAME_CONVOLVE_MATRIX);
 			this.set("edgeMode", utils.getValue(edgeMode, ConvolveMatrixEffect$1.MODE_DUPLICATE));
 			this.set("in", utils.getValue(input, Effect$1.INPUT_SOURCE_GRAPHIC));

@@ -4,7 +4,7 @@ import Path from './path.js';
 
 export default createClass('RegularPolygon', {
   base: Path,
-  constructor: function (side, radius, x, y) {
+  constructor(side, radius, x, y) {
     this.callBase();
     this.radius = radius || 0;
     this.side = Math.max(side || 3, 3);
@@ -17,26 +17,26 @@ export default createClass('RegularPolygon', {
     this.center = new Point(x, y);
     this.draw();
   },
-  getSide: function () {
+  getSide() {
     return this.side;
   },
-  setSide: function (side) {
+  setSide(side) {
     this.side = side;
     return this.draw();
   },
-  getRadius: function () {
+  getRadius() {
     return this.radius;
   },
-  setRadius: function (radius) {
+  setRadius(radius) {
     this.radius = radius;
     return this.draw();
   },
-  draw: function () {
-    var radius = this.radius,
-      side = this.side,
-      step = (Math.PI * 2) / side,
-      drawer = this.getDrawer(),
-      i;
+  draw() {
+    const radius = this.radius;
+    const side = this.side;
+    const step = (Math.PI * 2) / side;
+    const drawer = this.getDrawer();
+    let i;
     drawer.clear();
     drawer.moveTo(Point.fromPolar(radius, Math.PI / 2, 'rad').offset(this.center));
     for (i = 0; i <= side; i++) {

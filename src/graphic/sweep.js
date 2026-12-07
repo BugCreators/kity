@@ -5,7 +5,7 @@ import Path from './path.js';
 export default createClass('Sweep', {
   base: Path,
 
-  constructor: function (sectionArray, angle, angleOffset) {
+  constructor(sectionArray, angle, angleOffset) {
     this.callBase();
     this.sectionArray = sectionArray || [];
     this.angle = angle || 0;
@@ -13,44 +13,44 @@ export default createClass('Sweep', {
     this.draw();
   },
 
-  getSectionArray: function () {
+  getSectionArray() {
     return this.sectionArray;
   },
 
-  setSectionArray: function (value) {
+  setSectionArray(value) {
     this.sectionArray = value;
     return this.draw();
   },
 
-  getAngle: function () {
+  getAngle() {
     return this.angle;
   },
 
-  setAngle: function (value) {
+  setAngle(value) {
     this.angle = value;
     return this.draw();
   },
 
-  getAngleOffset: function () {
+  getAngleOffset() {
     return this.angleOffset;
   },
 
-  setAngleOffset: function (value) {
+  setAngleOffset(value) {
     this.angleOffset = value;
     return this.draw();
   },
 
-  draw: function () {
-    var sectionArray = this.sectionArray,
-      i;
+  draw() {
+    const sectionArray = this.sectionArray;
+    let i;
     for (i = 0; i < sectionArray.length; i += 2) {
       this.drawSection(sectionArray[i], sectionArray[i + 1]);
     }
     return this;
   },
 
-  drawSection: function (from, to) {
-    var angleLength = this.angle && (this.angle % 360 ? this.angle % 360 : 360),
+  drawSection(from, to) {
+    const angleLength = this.angle && (this.angle % 360 ? this.angle % 360 : 360),
       angleStart = this.angleOffset,
       angleHalf = angleStart + angleLength / 2,
       angleEnd = angleStart + angleLength,

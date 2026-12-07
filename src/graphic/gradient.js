@@ -6,13 +6,13 @@ import { createClass } from '../core/class.js';
 export default createClass('GradientBrush', {
   base: Resource,
 
-  constructor: function (gradientNodeType, paper) {
+  constructor(gradientNodeType, paper) {
     this.callBase(gradientNodeType, paper);
     this.stops = [];
   },
 
-  addStop: function (offset, color, opacity) {
-    var gstop = svg.createNode('stop');
+  addStop(offset, color, opacity) {
+    const gstop = svg.createNode('stop');
     if (!(color instanceof Color)) {
       color = Color.parse(color);
     }

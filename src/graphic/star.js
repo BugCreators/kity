@@ -4,7 +4,7 @@ import Path from './path.js';
 /**
  * @see http://www.jdawiseman.com/papers/easymath/surds_star_inner_radius.html
  */
-var defaultRatioForStar = {
+const defaultRatioForStar = {
   3: 0.2, // yy
   5: 0.38196601125,
   6: 0.57735026919,
@@ -15,7 +15,7 @@ var defaultRatioForStar = {
 
 export default createClass('Star', {
   base: Path,
-  constructor: function (vertex, radius, shrink, offset, angleOffset) {
+  constructor(vertex, radius, shrink, offset, angleOffset) {
     this.callBase();
     this.vertex = vertex || 3;
     this.radius = radius || 0;
@@ -24,52 +24,52 @@ export default createClass('Star', {
     this.angleOffset = angleOffset || 0;
     this.draw();
   },
-  getVertex: function () {
+  getVertex() {
     return this.vertex;
   },
-  setVertex: function (value) {
+  setVertex(value) {
     this.vertex = value;
     return this.draw();
   },
-  getRadius: function () {
+  getRadius() {
     return this.radius;
   },
-  setRadius: function (value) {
+  setRadius(value) {
     this.radius = value;
     return this.draw();
   },
-  getShrink: function () {
+  getShrink() {
     return this.shrink;
   },
-  setShrink: function (value) {
+  setShrink(value) {
     this.shrink = value;
     return this.draw();
   },
-  getOffset: function () {
+  getOffset() {
     return this.offset;
   },
-  setOffset: function (value) {
+  setOffset(value) {
     this.offset = value;
     return this.draw();
   },
-  getAngleOffset: function () {
+  getAngleOffset() {
     return this.angleOffset;
   },
-  setAngleOffset: function (value) {
+  setAngleOffset(value) {
     this.angleOffset = value;
     return this.draw();
   },
-  draw: function () {
-    var innerRadius = this.radius,
-      outerRadius = this.radius * (this.shrink || defaultRatioForStar[this.vertex] || 0.5),
-      vertex = this.vertex,
-      offset = this.offset,
-      angleStart = 90,
-      angleStep = 180 / vertex,
-      angleOffset = this.angleOffset,
-      drawer = this.getDrawer(),
-      i,
-      angle;
+  draw() {
+    const innerRadius = this.radius;
+    const outerRadius = this.radius * (this.shrink || defaultRatioForStar[this.vertex] || 0.5);
+    const vertex = this.vertex;
+    const offset = this.offset;
+    const angleStart = 90;
+    const angleStep = 180 / vertex;
+    const angleOffset = this.angleOffset;
+    const drawer = this.getDrawer();
+    let i;
+    let angle;
 
     drawer.clear();
     drawer.moveTo(Point.fromPolar(outerRadius, angleStart));

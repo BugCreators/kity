@@ -1,17 +1,17 @@
 import kity from '../index.js';
 
 window.onload = function () {
-  var paper1 = new kity.Paper(document.body);
-  var paper2 = new kity.Paper(document.body);
+  const paper1 = new kity.Paper(document.body);
+  const paper2 = new kity.Paper(document.body);
 
   paper1.setWidth(400).setHeight(300);
   paper2.setWidth(400).setHeight(300);
 
-  var rect1 = new kity.Rect(60, 40, 10, 10);
+  const rect1 = new kity.Rect(60, 40, 10, 10);
   rect1.fill('blue');
   paper1.addShape(rect1);
 
-  var rect2 = new kity.Rect(60, 40, 10, 10);
+  const rect2 = new kity.Rect(60, 40, 10, 10);
   rect2.fill('red');
   paper2.addShape(rect2);
 

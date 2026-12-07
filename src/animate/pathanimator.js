@@ -23,7 +23,7 @@ import Path from '../graphic/path.js';
  * pa.start(path, 300);
  * ```
  */
-var PathAnimator = createClass('OpacityAnimator', {
+const PathAnimator = createClass('OpacityAnimator', {
   base: Animator,
 
   /**
@@ -35,14 +35,14 @@ var PathAnimator = createClass('OpacityAnimator', {
    * @param  {String|PathSegment} path 目标形状的路径数据
    *
    */
-  constructor: function (path) {
+  constructor(path) {
     this.callBase({
-      beginValue: function (target) {
+      beginValue(target) {
         this.beginPath = target.getPathData();
         return 0;
       },
       finishValue: 1,
-      setter: function (target, value) {
+      setter(target, value) {
         target.setPathData(g.pathTween(this.beginPath, path, value));
       },
     });
@@ -65,7 +65,7 @@ extendClass(Path, {
    * @param {String|Function}   easing   动画播放使用的缓动函数，如 'ease'、'linear'、'swing'
    * @param {Function}          callback 播放结束之后的回调函数
    */
-  fxPath: function (path, duration, easing, delay, callback) {
+  fxPath(path, duration, easing, delay, callback) {
     return this.animate(new PathAnimator(path), duration, easing, delay, callback);
   },
 });

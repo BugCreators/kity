@@ -8,8 +8,8 @@ import { createClass } from '../core/class.js';
 
 //标准color
 
-var Palette = createClass('Palette', {
-  constructor: function () {
+const Palette = createClass('Palette', {
+  constructor() {
     this.color = {};
   },
 
@@ -18,8 +18,8 @@ var Palette = createClass('Palette', {
    * @param name 需要获取的颜色名称
    * @return 对应颜色名称的color对象， 如果未找到对应的名称， 则返回null
    */
-  get: function (name) {
-    var colorValue =
+  get(name) {
+    const colorValue =
       this.color[name] ||
       StandardColor.EXTEND_STANDARD[name] ||
       StandardColor.COLOR_STANDARD[name] ||
@@ -37,7 +37,7 @@ var Palette = createClass('Palette', {
    * @param name 需要获取的颜色名称
    * @return 如果找到对应的名称， 则返回该名称所对应的hex格式的值， 否则， 返回一个空字符串
    */
-  getColorValue: function (name) {
+  getColorValue(name) {
     return (
       this.color[name] ||
       StandardColor.EXTEND_STANDARD[name] ||
@@ -52,7 +52,7 @@ var Palette = createClass('Palette', {
    * @param value 新添加的颜色名称所对应的值， 可以是一个合法的颜色字符串或者是一个color对象
    * @return 新添加的颜色的值
    */
-  add: function (name, value) {
+  add(name, value) {
     if (typeof value === 'string') {
       this.color[name] = new Color(value).toRGBA();
     } else {
@@ -67,7 +67,7 @@ var Palette = createClass('Palette', {
    * @param name 需要删除的颜色名称
    * @return 删除是否成功的bool值
    */
-  remove: function (name) {
+  remove(name) {
     if (this.color.hasOwnProperty(name)) {
       delete this.color[name];
       return true;
@@ -78,8 +78,8 @@ var Palette = createClass('Palette', {
 });
 
 Utils.extend(Palette, {
-  getColor: function (name) {
-    var colorValue = StandardColor.EXTEND_STANDARD[name] || StandardColor.COLOR_STANDARD[name];
+  getColor(name) {
+    const colorValue = StandardColor.EXTEND_STANDARD[name] || StandardColor.COLOR_STANDARD[name];
 
     if (colorValue) {
       return new Color(colorValue);
@@ -92,7 +92,7 @@ Utils.extend(Palette, {
    * @param name 需要获取的标准颜色名称
    * @return 名字所对应的颜色值的hex表示， 如果未找到对应名称的值， 则返回一个空字符串
    */
-  getColorValue: function (name) {
+  getColorValue(name) {
     return StandardColor.EXTEND_STANDARD[name] || StandardColor.COLOR_STANDARD[name] || '';
   },
 
@@ -103,7 +103,7 @@ Utils.extend(Palette, {
    * @param value 新添加的颜色名称所对于的值， 应该是一个hex格式的颜色字符串， 如： ”#ff0000“
    * @return 新添加的颜色的值
    */
-  addColor: function (name, value) {
+  addColor(name, value) {
     if (typeof value === 'string') {
       StandardColor.EXTEND_STANDARD[name] = new Color(value).toRGBA();
     } else {
@@ -118,7 +118,7 @@ Utils.extend(Palette, {
    * @param name 需要删除的颜色名称
    * @return 删除是否成功的bool值
    */
-  removeColor: function (name) {
+  removeColor(name) {
     if (StandardColor.EXTEND_STANDARD.hasOwnProperty(name)) {
       delete StandardColor.EXTEND_STANDARD[name];
       return true;

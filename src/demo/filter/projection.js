@@ -1,7 +1,7 @@
 import kity from '../../index.js';
 
 window.onload = function () {
-  var paper = new kity.Paper(document.body),
+  const paper = new kity.Paper(document.body),
     filter = new kity.ProjectionFilter(5, 10, 10),
     image = new kity.Image('1.jpg', 300, 500, 50, 50);
 

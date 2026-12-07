@@ -1,14 +1,14 @@
 import kity from '../index.js';
 
 window.onload = function () {
-  var paper = new kity.Paper(document.body);
+  const paper = new kity.Paper(document.body);
 
   paper.setWidth(400).setHeight(300);
 
-  var rect = new kity.Rect(200, 100, 40, 40);
+  const rect = new kity.Rect(200, 100, 40, 40);
   rect.fill(
     new kity.Pattern().pipe(function () {
-      var colors = ['red', 'blue', 'yellow', 'green'];
+      const colors = ['red', 'blue', 'yellow', 'green'];
       this.setWidth(40);
       this.setHeight(40);
       this.addShapes([

@@ -1,26 +1,26 @@
 import { createClass } from '../core/class.js';
 
 // polyfill for ie
-var ClassList = createClass('ClassList', {
-  constructor: function (node) {
+const ClassList = createClass('ClassList', {
+  constructor(node) {
     this._node = node;
     this._list = node.className.toString().split(' ');
   },
-  _update: function () {
+  _update() {
     this._node.className = this._list.join(' ');
   },
-  add: function (name) {
+  add(name) {
     this._list.push(name);
     this._update();
   },
-  remove: function (name) {
-    var index = this._list.indexOf(name);
+  remove(name) {
+    const index = this._list.indexOf(name);
     if (~index) {
       this._list.splice(index, 1);
     }
     this._update();
   },
-  contains: function (name) {
+  contains(name) {
     return !!~this._list.indexOf(name);
   },
 });
@@ -32,23 +32,23 @@ function getClassList(node) {
   return node.classList;
 }
 export default createClass('Styled', {
-  addClass: function (name) {
+  addClass(name) {
     getClassList(this.node).add(name);
     return this;
   },
-  removeClass: function (name) {
+  removeClass(name) {
     getClassList(this.node).remove(name);
     return this;
   },
-  hasClass: function (name) {
+  hasClass(name) {
     return getClassList(this.node).contains(name);
   },
-  setStyle: function (styles) {
+  setStyle(styles) {
     if (arguments.length == 2) {
       this.node.style[arguments[0]] = arguments[1];
       return this;
     }
-    for (var name in styles) {
+    for (const name in styles) {
       if (styles.hasOwnProperty(name)) {
         this.node.style[name] = styles[name];
       }

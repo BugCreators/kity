@@ -2,7 +2,7 @@ import Color from './color.js';
 import { createClass } from '../core/class.js';
 
 export default createClass('Pen', {
-  constructor: function (brush, width) {
+  constructor(brush, width) {
     this.brush = brush;
     this.width = width || 1;
     this.linecap = null;
@@ -11,73 +11,73 @@ export default createClass('Pen', {
     this.opacity = 1;
   },
 
-  getBrush: function () {
+  getBrush() {
     return this.brush;
   },
 
-  setBrush: function (brush) {
+  setBrush(brush) {
     this.brush = brush;
     return this;
   },
 
-  setColor: function (color) {
+  setColor(color) {
     return this.setBrush(color);
   },
 
-  getColor: function () {
+  getColor() {
     return this.brush instanceof Color ? this.brush : null;
   },
 
-  getWidth: function () {
+  getWidth() {
     return this.width;
   },
 
-  setWidth: function (width) {
+  setWidth(width) {
     this.width = width;
 
     return this;
   },
 
-  getOpacity: function () {
+  getOpacity() {
     return this.opacity;
   },
 
-  setOpacity: function (opacity) {
+  setOpacity(opacity) {
     this.opacity = opacity;
   },
 
-  getLineCap: function () {
+  getLineCap() {
     return this.linecap;
   },
 
-  setLineCap: function (linecap) {
+  setLineCap(linecap) {
     this.linecap = linecap;
 
     return this;
   },
 
-  getLineJoin: function () {
+  getLineJoin() {
     return this.linejoin;
   },
 
-  setLineJoin: function (linejoin) {
+  setLineJoin(linejoin) {
     this.linejoin = linejoin;
 
     return this;
   },
 
-  getDashArray: function () {
+  getDashArray() {
     return this.dashArray;
   },
 
-  setDashArray: function (dashArray) {
+  setDashArray(dashArray) {
     this.dashArray = dashArray;
 
     return this;
   },
 
-  stroke: function (shape) {
-    var node = shape.node;
+  stroke(shape) {
+    const node = shape.node;
     node.setAttribute('stroke', this.brush.toString());
     node.setAttribute('stroke-width', this.getWidth());
     if (this.getOpacity() < 1) {

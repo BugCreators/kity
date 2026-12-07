@@ -1,7 +1,7 @@
 import kity from '../index.js';
 
 window.onload = function () {
-  var paper = new kity.Paper(document.body);
+  const paper = new kity.Paper(document.body);
 
   paper.setWidth(800).setHeight(400);
 

@@ -3,28 +3,26 @@ import Shape from './shape.js';
 import svg from './svg.js';
 import g from './geometry.js';
 
-var slice = Array.prototype.slice;
-
-var PathDrawer = createClass('PathDrawer', {
-  constructor: function (path) {
+const PathDrawer = createClass('PathDrawer', {
+  constructor(path) {
     this.segment = [];
     this.path = path;
     this.__clear = false;
   },
-  getPath: function () {
+  getPath() {
     return this.path;
   },
-  redraw: function () {
+  redraw() {
     this._transation = this._transation || [];
     return this.clear();
   },
-  done: function () {
-    var transation = this._transation;
+  done() {
+    const transation = this._transation;
     this._transation = null;
     this.push(transation);
     return this;
   },
-  clear: function () {
+  clear() {
     if (this._transation) {
       this._transation = [];
     } else {
@@ -33,9 +31,8 @@ var PathDrawer = createClass('PathDrawer', {
     this._clear = true;
     return this;
   },
-  push: function () {
-    var segment = slice.call(arguments);
-    var originData;
+  push(...segment) {
+    let originData;
 
     if (this._transation) {
       this._transation.push(segment);
@@ -53,44 +50,44 @@ var PathDrawer = createClass('PathDrawer', {
     this.path.setPathData(originData + g.pathToString(segment));
     return this;
   },
-  moveTo: function (_x, _y) {
-    return this.push('M', slice.call(arguments));
+  moveTo(...point) {
+    return this.push('M', point);
   },
-  moveBy: function (_dx, _dy) {
-    return this.push('m', slice.call(arguments));
+  moveBy(...point) {
+    return this.push('m', point);
   },
-  lineTo: function (_x, _y) {
-    return this.push('L', slice.call(arguments));
+  lineTo(...point) {
+    return this.push('L', point);
   },
-  lineBy: function (_dx, _dy) {
-    return this.push('l', slice.call(arguments));
+  lineBy(...point) {
+    return this.push('l', point);
   },
-  arcTo: function (_rx, _ry, _xr, _laf, _sf, _x, _y) {
-    return this.push('A', slice.call(arguments));
+  arcTo(...arc) {
+    return this.push('A', arc);
   },
-  arcBy: function (_rx, _ry, _xr, _laf, _sf, _dx, _dy) {
-    return this.push('a', arguments);
+  arcBy(...arc) {
+    return this.push('a', arc);
   },
-  carcTo: function (r, _laf, _sf, _x, _y) {
-    return this.push('A', [r, r, 0].concat(slice.call(arguments, 1)));
+  carcTo(r, ...arc) {
+    return this.push('A', [r, r, 0, ...arc]);
   },
-  carcBy: function (r, _laf, _sf, _dx, _dy) {
-    return this.push('a', [r, r, 0].concat(slice.call(arguments, 1)));
+  carcBy(r, ...arc) {
+    return this.push('a', [r, r, 0, ...arc]);
   },
-  bezierTo: function (_x1, _y1, _x2, _y2, _x, _y) {
-    return this.push('C', slice.call(arguments));
+  bezierTo(...points) {
+    return this.push('C', points);
   },
-  bezierBy: function (_dx1, _dy1, _dx2, _dy2, _dx, _dy) {
-    return this.push('c', slice.call(arguments));
+  bezierBy(...points) {
+    return this.push('c', points);
   },
-  close: function () {
+  close() {
     return this.push('z');
   },
 });
 
 export default createClass('Path', {
   base: Shape,
-  constructor: function (data) {
+  constructor(data) {
     this.callBase('path');
     if (data) {
       this.setPathData(data);
@@ -98,7 +95,7 @@ export default createClass('Path', {
     this.node.setAttribute('fill', svg.defaults.fill);
     this.node.setAttribute('stroke', svg.defaults.stroke);
   },
-  setPathData: function (data) {
+  setPathData(data) {
     data = data || 'M0,0';
 
     this.pathdata = g.pathToString(data);
@@ -111,14 +108,14 @@ export default createClass('Path', {
 
     return this;
   },
-  getPathData: function () {
+  getPathData() {
     return this.pathdata || '';
   },
-  getDrawer: function () {
+  getDrawer() {
     return new PathDrawer(this);
   },
-  isClosed: function () {
-    var data = this.getPathData();
+  isClosed() {
+    const data = this.getPathData();
     return !!~data.indexOf('z') || !!~data.indexOf('Z');
   },
 });

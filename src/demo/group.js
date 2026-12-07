@@ -1,13 +1,13 @@
 import kity from '../index.js';
 
 window.onload = function () {
-  var paper = new kity.Paper(document.body);
+  const paper = new kity.Paper(document.body);
 
   paper.setWidth(600).setHeight(400);
 
-  var flower = new kity.Group().pipe(function () {
-    for (var i = 0; i < 12; i++) {
-      var color = new kity.Color();
+  const flower = new kity.Group().pipe(function () {
+    for (let i = 0; i < 12; i++) {
+      const color = new kity.Color();
       color.set('h', 30 * i);
       color.set('s', 80);
       color.set('l', 50);

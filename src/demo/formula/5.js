@@ -1,7 +1,7 @@
 import kity from '../../index.js';
 
 window.onload = function () {
-  var paper = new kity.Paper(document.body),
+  const paper = new kity.Paper(document.body),
     operand = new kity.Text('∏'),
     bottom = new kity.Text('i=1'),
     right = new kity.Text('x'),

@@ -5,8 +5,8 @@ function boxString(box) {
   return [box.x, box.y, box.width, box.height].join(', ');
 }
 
-var paper = new kity.Paper(document.body).pipe(function () {
-  var width = 800,
+const paper = new kity.Paper(document.body).pipe(function () {
+  const width = 800,
     height = 800;
   this.setWidth(width).setHeight(height);
   this.setViewBox(-140.5, -140.5, width, height);
@@ -18,7 +18,7 @@ var paper = new kity.Paper(document.body).pipe(function () {
   );
 });
 
-var rect = new Coordinate('red', [-2, 10], [-2, 10]).pipe(function () {
+const rect = new Coordinate('red', [-2, 10], [-2, 10]).pipe(function () {
   this.addShape(
     new kity.Text('自身坐标系').fill('red').setVerticalAlign('bottom').setX(5).setY(-5),
   );
@@ -51,17 +51,17 @@ paper.addShape(
     .setY(-5)),
 );
 
-var downposition = null;
-rect.on('mousedown', function (e) {
+let downposition = null;
+rect.on('mousedown', (e) => {
   downposition = e.getPosition(rect);
 });
-paper.on('mousemove', function (e) {
+paper.on('mousemove', (e) => {
   if (!downposition) return;
   rect.setTranslate(e.getPosition().offset(-downposition.x, -downposition.y));
   rect.text.setContent('getBoundaryBox: ' + boxString(rect.body.getBoundaryBox()));
   paper.text.setContent('getRenderBox: ' + boxString(rect.body.getRenderBox(paper)));
 });
-paper.on('mouseup', function () {
+paper.on('mouseup', () => {
   downposition = null;
 });
 

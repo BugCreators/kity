@@ -9,7 +9,7 @@ import Shape from '../graphic/shape.js';
  */
 
 function parseTime(str) {
-  var value = parseFloat(str, 10);
+  const value = parseFloat(str, 10);
   if (/ms/.test(str)) {
     return value;
   }
@@ -27,7 +27,7 @@ function parseTime(str) {
  * @catalog animate
  * @description 表示一个动画启动器，可以作用于不同的对象进行动画
  */
-var Animator = createClass('Animator', {
+const Animator = createClass('Animator', {
   /**
    * @constructor
    * @for kity.Animator
@@ -48,9 +48,9 @@ var Animator = createClass('Animator', {
    *         value    {any}           动画的当前值
    *         timeline {kity.Timeline} 动画当前的时间线对象
    */
-  constructor: function (beginValue, finishValue, setter) {
+  constructor(beginValue, finishValue, setter) {
     if (arguments.length == 1) {
-      var opt = arguments[0];
+      const opt = arguments[0];
       this.beginValue = opt.beginValue;
       this.finishValue = opt.finishValue;
       this.setter = opt.setter;
@@ -99,7 +99,7 @@ var Animator = createClass('Animator', {
    * });
    * ```
    */
-  start: function (target, duration, easing, delay, callback) {
+  start(target, duration, easing, delay, callback) {
     if (arguments.length === 2 && typeof duration == 'object') {
       easing = duration.easing;
       delay = duration.delay;
@@ -110,10 +110,10 @@ var Animator = createClass('Animator', {
       callback = delay;
       delay = 0;
     }
-    var timeline = this.create(target, duration, easing, callback);
+    const timeline = this.create(target, duration, easing, callback);
     delay = parseTime(delay);
     if (delay > 0) {
-      setTimeout(function () {
+      setTimeout(() => {
         timeline.play();
       }, delay);
     } else {
@@ -153,9 +153,7 @@ var Animator = createClass('Animator', {
    * timeline.repeat(3).play();
    * ```
    */
-  create: function (target, duration, easing, callback) {
-    var timeline;
-
+  create(target, duration, easing, callback) {
     duration = (duration && parseTime(duration)) || Animator.DEFAULT_DURATION;
     easing = easing || Animator.DEFAULT_EASING;
 
@@ -163,7 +161,7 @@ var Animator = createClass('Animator', {
       easing = easingTable[easing];
     }
 
-    timeline = new Timeline(this, target, duration, easing);
+    const timeline = new Timeline(this, target, duration, easing);
 
     if (typeof callback == 'function') {
       timeline.on('finish', callback);
@@ -183,7 +181,7 @@ var Animator = createClass('Animator', {
    * var turnYellow = turnRed.reverse();
    * ```
    */
-  reverse: function () {
+  reverse() {
     return new Animator(this.finishValue, this.beginValue, this.setter);
   },
 });
@@ -212,9 +210,9 @@ extendClass(Shape, {
    * rect.animate(expand, 500);  // turnRect 播放结束后播放 expand
    * ```
    */
-  animate: function (animator, duration, easing, delay, callback) {
-    var queue = (this._KityAnimateQueue = this._KityAnimateQueue || []);
-    var timeline = animator.create(this, duration, easing, callback);
+  animate(animator, duration, easing, delay, callback) {
+    const queue = (this._KityAnimateQueue = this._KityAnimateQueue || []);
+    const timeline = animator.create(this, duration, easing, callback);
 
     function dequeue() {
       queue.shift();
@@ -246,7 +244,7 @@ extendClass(Shape, {
    * rect.timeline().repeat(2);
    * ```
    */
-  timeline: function () {
+  timeline() {
     return this._KityAnimateQueue[0].t;
   },
 
@@ -263,8 +261,8 @@ extendClass(Shape, {
    * rect.stop(); // 停止 rect 上的动画
    * ```
    */
-  stop: function () {
-    var queue = this._KityAnimateQueue;
+  stop() {
+    const queue = this._KityAnimateQueue;
     if (queue) {
       while (queue.length) {
         queue.shift().t.stop();

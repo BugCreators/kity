@@ -2,68 +2,68 @@ import Point from './point.js';
 import Matrix from './matrix.js';
 import { createClass, extendClass } from '../core/class.js';
 
-var Vector = createClass('Vector', {
+const Vector = createClass('Vector', {
   base: Point,
-  constructor: function (x, y) {
+  constructor(x, y) {
     this.callBase(x, y);
   },
-  square: function () {
+  square() {
     return this.x * this.x + this.y * this.y;
   },
-  length: function () {
+  length() {
     return Math.sqrt(this.square());
   },
-  add: function (q) {
+  add(q) {
     return new Vector(this.x + q.x, this.y + q.y);
   },
-  minus: function (q) {
+  minus(q) {
     return new Vector(this.x - q.x, this.y - q.y);
   },
-  dot: function (q) {
+  dot(q) {
     return this.x * q.x + this.y * q.y;
   },
-  project: function (q) {
+  project(q) {
     return q.multipy(this.dot(q) / q.square());
   },
-  normalize: function (length) {
+  normalize(length) {
     if (length === undefined) {
       length = 1;
     }
     return this.multipy(length / this.length());
   },
-  multipy: function (scale) {
+  multipy(scale) {
     return new Vector(this.x * scale, this.y * scale);
   },
-  rotate: function (angle, unit) {
+  rotate(angle, unit) {
     if (unit == 'rad') {
       angle = (angle / Math.PI) * 180;
     }
-    var p = new Matrix().rotate(angle).transformPoint(this);
+    const p = new Matrix().rotate(angle).transformPoint(this);
     return new Vector(p.x, p.y);
   },
-  vertical: function () {
+  vertical() {
     return new Vector(this.y, -this.x);
   },
-  reverse: function () {
+  reverse() {
     return this.multipy(-1);
   },
-  getAngle: function () {
-    var length = this.length();
+  getAngle() {
+    const length = this.length();
     if (length === 0) return 0;
-    var rad = Math.acos(this.x / length);
-    var sign = this.y > 0 ? 1 : -1;
+    const rad = Math.acos(this.x / length);
+    const sign = this.y > 0 ? 1 : -1;
     return (sign * 180 * rad) / Math.PI;
   },
 });
 Vector.fromPoints = function (p1, p2) {
   return new Vector(p2.x - p1.x, p2.y - p1.y);
 };
-Vector.fromPolar = function () {
-  var p = Point.fromPolar.apply(Point, arguments);
+Vector.fromPolar = function (...args) {
+  const p = Point.fromPolar(...args);
   return new Vector(p.x, p.y);
 };
 extendClass(Point, {
-  asVector: function () {
+  asVector() {
     return new Vector(this.x, this.y);
   },
 });

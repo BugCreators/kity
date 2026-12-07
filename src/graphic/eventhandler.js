@@ -6,10 +6,10 @@ import { createClass } from '../core/class.js';
  */
 
 // 内部处理器缓存
-var INNER_HANDLER_CACHE = {},
-  // 用户处理器缓存
-  USER_HANDLER_CACHE = {},
-  guid = 0;
+const INNER_HANDLER_CACHE = {};
+// 用户处理器缓存
+const USER_HANDLER_CACHE = {};
+let guid = 0;
 
 // 添加事件统一入口
 function _addEvent(type, handler, isOnce) {
@@ -52,7 +52,7 @@ function _removeEvent(type, handler) {
 
 // 执行绑定, 该方法context为shape或者mixin了eventhandler的对象
 function listen(node, type, handler, isOnce) {
-  var eid = this._EVNET_UID,
+  const eid = this._EVNET_UID,
     targetObject = this;
 
   // 初始化内部监听器
@@ -67,8 +67,8 @@ function listen(node, type, handler, isOnce) {
 
       Utils.each(
         (USER_HANDLER_CACHE[eid][type] || []).slice(),
-        function executeKityEvent(entry) {
-          var result;
+        (entry) => {
+          let result;
           if (USER_HANDLER_CACHE[eid][type]?.includes(entry)) {
             // Remove once registrations before invoking so recursive dispatch stays once-only.
             if (entry.once) _removeEvent.call(targetObject, type, entry);
@@ -122,10 +122,10 @@ function deleteDomEvent(node, type, handler) {
 
 // 发送消息
 function sendMessage(messageObj, type, msg) {
-  var event = null,
-    handler = null;
+  let event = null;
+  let handler = null;
 
-  var handlers = INNER_HANDLER_CACHE[messageObj._EVNET_UID];
+  const handlers = INNER_HANDLER_CACHE[messageObj._EVNET_UID];
   if (!handlers) return;
 
   handler = handlers[type];
@@ -136,7 +136,7 @@ function sendMessage(messageObj, type, msg) {
 
   event = Utils.extend(
     {
-      type: type,
+      type,
       target: messageObj,
     },
     msg || {},
@@ -147,39 +147,39 @@ function sendMessage(messageObj, type, msg) {
 
 // 对外接口
 export default createClass('EventHandler', {
-  constructor: function () {
+  constructor() {
     this._EVNET_UID = ++guid;
   },
 
-  addEventListener: function (type, handler) {
+  addEventListener(type, handler) {
     return _addEvent.call(this, type, handler, false);
   },
 
-  addOnceEventListener: function (type, handler) {
+  addOnceEventListener(type, handler) {
     return _addEvent.call(this, type, handler, true);
   },
 
-  removeEventListener: function (type, handler) {
+  removeEventListener(type, handler) {
     return _removeEvent.call(this, type, handler);
   },
 
-  on: function (_type, _handler) {
-    return this.addEventListener.apply(this, arguments);
+  on(...args) {
+    return this.addEventListener(...args);
   },
 
-  once: function (_type, _handler) {
-    return this.addOnceEventListener.apply(this, arguments);
+  once(...args) {
+    return this.addOnceEventListener(...args);
   },
 
-  off: function () {
-    return this.removeEventListener.apply(this, arguments);
+  off(...args) {
+    return this.removeEventListener(...args);
   },
 
-  fire: function (_type, _params) {
-    return this.trigger.apply(this, arguments);
+  fire(...args) {
+    return this.trigger(...args);
   },
 
-  trigger: function (type, params) {
+  trigger(type, params) {
     sendMessage(this, type, params);
 
     return this;

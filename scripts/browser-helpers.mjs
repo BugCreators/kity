@@ -39,11 +39,13 @@ export async function serve(root = resolve('dist')) {
   };
 }
 
-export function launch() {
-  return chromium.launch({
+export async function launch() {
+  const browser = await chromium.launch({
     headless: true,
     ...(process.env.BROWSER_EXECUTABLE ? { executablePath: process.env.BROWSER_EXECUTABLE } : {}),
   });
+  console.log('Browser: Chromium ' + browser.version());
+  return browser;
 }
 
 export async function snapshot(page) {

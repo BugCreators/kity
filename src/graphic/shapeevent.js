@@ -7,8 +7,8 @@ import { createClass } from '../core/class.js';
  * */
 
 export default createClass('ShapeEvent', {
-  constructor: function (event) {
-    var target = null;
+  constructor(event) {
+    let target = null;
 
     // dom 事件封装对象
     if (!Utils.isObject(event.target)) {
@@ -37,8 +37,8 @@ export default createClass('ShapeEvent', {
     }
   },
 
-  preventDefault: function () {
-    var evt = this.originEvent;
+  preventDefault() {
+    const evt = this.originEvent;
 
     if (!evt) {
       return true;
@@ -56,31 +56,31 @@ export default createClass('ShapeEvent', {
   },
 
   //当前鼠标事件在用户坐标系中点击的点的坐标位置
-  getPosition: function (refer, touchIndex) {
+  getPosition(refer, touchIndex) {
     if (!this.originEvent) {
       return null;
     }
 
-    var eventClient = this.originEvent.touches
+    const eventClient = this.originEvent.touches
       ? this.originEvent.touches[touchIndex || 0]
       : this.originEvent;
 
-    var target = this.targetShape;
-    var targetNode = target.shapeNode || target.node;
+    const target = this.targetShape;
+    const targetNode = target.shapeNode || target.node;
 
-    var pScreen = new Point(
+    const pScreen = new Point(
       (eventClient && eventClient.clientX) || 0,
       (eventClient && eventClient.clientY) || 0,
     );
 
-    var pTarget = Matrix.transformPoint(pScreen, targetNode.getScreenCTM().inverse());
-    var pRefer = Matrix.getCTM(target, refer || 'view').transformPoint(pTarget);
+    const pTarget = Matrix.transformPoint(pScreen, targetNode.getScreenCTM().inverse());
+    const pRefer = Matrix.getCTM(target, refer || 'view').transformPoint(pTarget);
 
     return pRefer;
   },
 
-  stopPropagation: function () {
-    var evt = this.originEvent;
+  stopPropagation() {
+    const evt = this.originEvent;
 
     if (!evt) {
       return true;

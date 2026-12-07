@@ -6,26 +6,26 @@ export default createClass('HyperLink', {
   mixins: [ShapeContainer],
   base: Shape,
 
-  constructor: function (url) {
+  constructor(url) {
     this.callBase('a');
     this.setHref(url);
   },
 
-  setHref: function (href) {
+  setHref(href) {
     this.node.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', href);
     return this;
   },
 
-  getHref: function () {
+  getHref() {
     return this.node.getAttributeNS('xlink:href');
   },
 
-  setTarget: function (target) {
+  setTarget(target) {
     this.node.setAttribute('target', target);
     return this;
   },
 
-  getTarget: function () {
+  getTarget() {
     return this.node.getAttribute('target');
   },
 });

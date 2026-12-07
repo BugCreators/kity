@@ -1,8 +1,8 @@
 import kity from '../../index.js';
 import Coordinate from './coordinate.js';
 
-var paper = new kity.Paper(document.body).pipe(function () {
-  var width = 500,
+const paper = new kity.Paper(document.body).pipe(function () {
+  const width = 500,
     height = 300;
   this.setWidth(500).setHeight(400);
   this.setViewBox(-80.5, -80.5, width, height);
@@ -12,13 +12,13 @@ var paper = new kity.Paper(document.body).pipe(function () {
   });
 });
 
-var a = new Coordinate('red', [-2, 10], [-2, 10]).pipe(function () {
+const a = new Coordinate('red', [-2, 10], [-2, 10]).pipe(function () {
   this.addShape(new kity.Rect(30, 30, 0, 0).fill('rgba(255, 0, 0, 0.5)').stroke('red'));
 
   this.addShape(new kity.Text('a').fill('white').setVerticalAlign('top').setY(5).setX(5));
 });
 
-var b = new Coordinate('blue', [-2, 10], [-2, 10]).pipe(function () {
+const b = new Coordinate('blue', [-2, 10], [-2, 10]).pipe(function () {
   this.addShape(new kity.Rect(30, 30, 0, 0).fill('rgba(0, 0, 255, 0.5)').stroke('blue'));
   this.addShape(new kity.Text('b').fill('white').setVerticalAlign('top').setY(5).setX(5));
 });
@@ -28,10 +28,10 @@ paper.addShapes([a, b]);
 a.setMatrix(new kity.Matrix().translate(50, 50).rotate(30));
 b.setMatrix(new kity.Matrix().rotate(30).translate(50, 50));
 
-var lineb = new kity.Path('M 50 50 L 150 50').stroke(
+const lineb = new kity.Path('M 50 50 L 150 50').stroke(
   new kity.Pen().setColor('blue').setWidth(1).setDashArray([3, 4]),
 );
-var linea = new kity.Path(
+const linea = new kity.Path(
   'M 50 50 L 0 0 L ' + kity.Matrix.transformPoint(0, 0, a.getTransform().getMatrix()),
 ).stroke(new kity.Pen().setColor('red').setWidth(1).setDashArray([3, 4]));
 paper.addShapes([linea, lineb]);

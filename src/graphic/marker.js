@@ -5,16 +5,16 @@ import ShapeContainer from './shapecontainer.js';
 import ViewBox from './viewbox.js';
 import Path from './path.js';
 
-var Marker = createClass('Marker', {
+const Marker = createClass('Marker', {
   base: Resource,
   mixins: [ShapeContainer, ViewBox],
 
-  constructor: function () {
+  constructor() {
     this.callBase('marker');
     this.setOrient('auto');
   },
 
-  setRef: function (x, y) {
+  setRef(x, y) {
     if (arguments.length === 1) {
       y = x.y;
       x = x.x;
@@ -24,40 +24,40 @@ var Marker = createClass('Marker', {
     return this;
   },
 
-  getRef: function () {
+  getRef() {
     return new Point(+this.node.getAttribute('refX'), +this.node.getAttribute('refY'));
   },
 
-  setWidth: function (width) {
+  setWidth(width) {
     this.node.setAttribute('markerWidth', (this.width = width));
     return this;
   },
 
-  setOrient: function (orient) {
+  setOrient(orient) {
     this.node.setAttribute('orient', (this.orient = orient));
     return this;
   },
 
-  getOrient: function () {
+  getOrient() {
     return this.orient;
   },
 
-  getWidth: function () {
+  getWidth() {
     return +this.width;
   },
 
-  setHeight: function (height) {
+  setHeight(height) {
     this.node.setAttribute('markerHeight', (this.height = height));
     return this;
   },
 
-  getHeight: function () {
+  getHeight() {
     return +this.height;
   },
 });
 
 extendClass(Path, {
-  setMarker: function (marker, pos) {
+  setMarker(marker, pos) {
     pos = pos || 'end';
     if (!marker) {
       this.node.removeAttribute('marker-' + pos);

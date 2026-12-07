@@ -1,10 +1,10 @@
 import kity from '../index.js';
 
 window.onload = function () {
-  var paper = new kity.Paper('kity_paper');
+  const paper = new kity.Paper('kity_paper');
 
-  var rect = paper.put(new kity.Rect());
-  var text = paper.put(new kity.Text());
+  const rect = paper.put(new kity.Rect());
+  const text = paper.put(new kity.Text());
 
   text.setContent('hello kity!');
   text.fill('white');

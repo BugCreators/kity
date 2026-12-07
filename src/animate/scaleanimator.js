@@ -12,7 +12,7 @@ import Shape from '../graphic/shape.js';
  * @base kity.Animator
  * @description 提供支持目标缩放的动画器
  */
-var ScaleAnimator = createClass('ScaleAnimator', {
+const ScaleAnimator = createClass('ScaleAnimator', {
   base: Animator,
 
   /**
@@ -23,14 +23,14 @@ var ScaleAnimator = createClass('ScaleAnimator', {
    * @param  {Number} sx x 轴的缩放比例
    * @param  {Number} sy y 轴的缩放比例
    */
-  constructor: function (sx, sy) {
+  constructor(sx, sy) {
     this.callBase({
       beginValue: 0,
       finishValue: 1,
-      setter: function (target, value, timeline) {
-        var delta = timeline.getDelta();
-        var kx = Math.pow(sx, delta);
-        var ky = Math.pow(sy, delta);
+      setter(target, value, timeline) {
+        const delta = timeline.getDelta();
+        const kx = Math.pow(sx, delta);
+        const ky = Math.pow(sy, delta);
         target.scale(ky, kx);
       },
     });
@@ -52,7 +52,7 @@ extendClass(Shape, {
    * @param {String|Function}   easing   动画播放使用的缓动函数，如 'ease'、'linear'、'swing'
    * @param {Function}          callback 播放结束之后的回调函数
    */
-  fxScale: function (sx, sy, duration, easing, delay, callback) {
+  fxScale(sx, sy, duration, easing, delay, callback) {
     return this.animate(new ScaleAnimator(sx, sy), duration, easing, delay, callback);
   },
 });

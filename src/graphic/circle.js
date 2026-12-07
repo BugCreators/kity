@@ -24,7 +24,7 @@ export default createClass('Circle', {
    * @param  {Number} cx     圆心 x 坐标
    * @param  {Number} cy     圆心 y 坐标
    */
-  constructor: function (radius, cx, cy) {
+  constructor(radius, cx, cy) {
     this.callBase(radius, radius, cx, cy);
   },
 
@@ -35,7 +35,7 @@ export default createClass('Circle', {
    *
    * @grammar getRadius() => {Number}
    */
-  getRadius: function () {
+  getRadius() {
     return this.getRadiusX();
   },
 
@@ -48,7 +48,7 @@ export default createClass('Circle', {
    *
    * @param {Number} radius 半径大小
    */
-  setRadius: function (radius) {
+  setRadius(radius) {
     return this.callBase(radius, radius);
   },
 });

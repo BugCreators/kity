@@ -14,7 +14,7 @@ import ShapeContainer from './shapecontainer.js';
  *
  * @description 创建图形裁切，用于裁切目标图形
  */
-var Clip = createClass('Clip', {
+const Clip = createClass('Clip', {
   base: Shape,
   mixins: [ShapeContainer],
 
@@ -35,7 +35,7 @@ var Clip = createClass('Clip', {
    * clip.clip(circle);
    * ```
    */
-  constructor: function (paper) {
+  constructor(paper) {
     this.callBase('clipPath', paper);
   },
 
@@ -48,7 +48,7 @@ var Clip = createClass('Clip', {
    *
    * @param  {kity.Shape} shape 要应用裁切的图形
    */
-  clip: function (shape) {
+  clip(shape) {
     shape.getNode().setAttribute('clip-path', this);
     return this;
   },
@@ -74,7 +74,7 @@ extendClass(Shape, {
    * circle.clipWidth(rect);
    * ```
    */
-  clipWith: function (clip) {
+  clipWith(clip) {
     if (clip instanceof Shape) {
       clip = new Clip(clip.getPaper()).addShape(clip);
     }

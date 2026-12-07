@@ -5,8 +5,8 @@ function boxString(box) {
   return [box.x, box.y, box.width, box.height].join(', ');
 }
 
-var paper = new kity.Paper(document.body).pipe(function () {
-  var width = 500,
+const paper = new kity.Paper(document.body).pipe(function () {
+  const width = 500,
     height = 300;
   this.setWidth(500).setHeight(300);
   this.setViewBox(-40.5, -40.5, width, height);
@@ -18,9 +18,9 @@ var paper = new kity.Paper(document.body).pipe(function () {
   );
 });
 
-var group = new Coordinate('green', [-2, 18], [-2, 14]).pipe();
+const group = new Coordinate('green', [-2, 18], [-2, 14]).pipe();
 
-var rect = new Coordinate('red', [-2, 10], [-2, 10]).pipe(function () {
+const rect = new Coordinate('red', [-2, 10], [-2, 10]).pipe(function () {
   this.addShape(
     new kity.Text('自身坐标系').fill('red').setVerticalAlign('bottom').setX(5).setY(-5),
   );

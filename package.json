@@ -44,11 +44,12 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "node --test test/*.test.js",
-    "build": "vite build && vite build --mode library",
+    "build": "vite build && vite build --mode library && npm run test:compat",
     "preview": "vite preview",
     "test:browser": "node scripts/check-browser.mjs",
     "test:editor": "node scripts/check-editor.mjs",
-    "test:integration": "node scripts/check-integration.mjs"
+    "test:integration": "node scripts/check-integration.mjs",
+    "test:compat": "node scripts/check-compat.mjs"
   },
   "module": "./dist/kity.esm.js",
   "exports": {

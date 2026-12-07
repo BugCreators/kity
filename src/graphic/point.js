@@ -7,7 +7,7 @@ import { createClass } from '../core/class.js';
  * @class kity.Point
  * @description 表示一个点
  */
-var Point = createClass('Point', {
+const Point = createClass('Point', {
   /**
    * @constructor
    * @for kity.Point
@@ -16,7 +16,7 @@ var Point = createClass('Point', {
    * @param  {Number} x 点的 x 坐标
    * @param  {Number} y 点的 y 坐标
    */
-  constructor: function (x, y) {
+  constructor(x, y) {
     /**
      * @property
      * @for kity.Point
@@ -34,7 +34,7 @@ var Point = createClass('Point', {
     this.y = y || 0;
   },
 
-  offset: function (dx, dy) {
+  offset(dx, dy) {
     if (arguments.length == 1) {
       dy = dx.y;
       dx = dx.x;
@@ -42,23 +42,23 @@ var Point = createClass('Point', {
     return new Point(this.x + dx, this.y + dy);
   },
 
-  valueOf: function () {
+  valueOf() {
     return [this.x, this.y];
   },
 
-  toString: function () {
+  toString() {
     return this.valueOf().join(' ');
   },
 
-  spof: function () {
+  spof() {
     return new Point((this.x | 0) + 0.5, (this.y | 0) + 0.5);
   },
 
-  round: function () {
+  round() {
     return new Point(this.x | 0, this.y | 0);
   },
 
-  isOrigin: function () {
+  isOrigin() {
     return this.x === 0 && this.y === 0;
   },
 });

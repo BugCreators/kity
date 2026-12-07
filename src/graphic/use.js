@@ -5,22 +5,22 @@ import Shape from './shape.js';
  * USE 功能
  */
 
-var Use = createClass('Use', {
+const Use = createClass('Use', {
   base: Shape,
 
-  constructor: function (shape) {
+  constructor(shape) {
     this.callBase('use');
 
     this.ref(shape);
   },
 
-  ref: function (shape) {
+  ref(shape) {
     if (!shape) {
       this.node.removeAttributeNS(Svg.xlink, 'xlink:href');
       return this;
     }
 
-    var shapeId = shape.getId();
+    const shapeId = shape.getId();
 
     if (shapeId) {
       this.node.setAttributeNS(Svg.xlink, 'xlink:href', '#' + shapeId);
@@ -40,7 +40,7 @@ var Use = createClass('Use', {
 
 extendClass(Shape, {
   // fast-use
-  use: function () {
+  use() {
     return new Use(this);
   },
 });

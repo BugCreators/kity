@@ -5,10 +5,10 @@ import { createClass } from '../../core/class.js';
  * 颜色矩阵运算效果封装
  */
 
-var ColorMatrixEffect = createClass('ColorMatrixEffect', {
+const ColorMatrixEffect = createClass('ColorMatrixEffect', {
   base: Effect,
 
-  constructor: function (type, input) {
+  constructor(type, input) {
     this.callBase(Effect.NAME_COLOR_MATRIX);
 
     this.set('type', Utils.getValue(type, ColorMatrixEffect.TYPE_MATRIX));

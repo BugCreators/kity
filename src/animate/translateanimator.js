@@ -12,7 +12,7 @@ import Shape from '../graphic/shape.js';
  * @base kity.Animator
  * @description 提供让图形移动的动画器
  */
-var TranslateAnimator = createClass('TranslateAnimator', {
+const TranslateAnimator = createClass('TranslateAnimator', {
   base: Animator,
 
   /**
@@ -22,18 +22,18 @@ var TranslateAnimator = createClass('TranslateAnimator', {
    * @param  {Number} x x 方向上需要移动的距离
    * @param  {Number} y y 方向上需要移动的距离
    */
-  constructor: function (x, y) {
+  constructor(x, y) {
     this.callBase(
       {
         x: 0,
         y: 0,
       },
       {
-        x: x,
-        y: y,
+        x,
+        y,
       },
-      function (target, value, timeline) {
-        var delta = timeline.getDelta();
+      (target, value, timeline) => {
+        const delta = timeline.getDelta();
         target.translate(delta.x, delta.y);
       },
     );
@@ -55,7 +55,7 @@ extendClass(Shape, {
    * @param {String|Function}   easing   动画播放使用的缓动函数，如 'ease'、'linear'、'swing'
    * @param {Function}          callback 播放结束之后的回调函数
    */
-  fxTranslate: function (x, y, duration, easing, delay, callback) {
+  fxTranslate(x, y, duration, easing, delay, callback) {
     return this.animate(new TranslateAnimator(x, y), duration, easing, delay, callback);
   },
 });

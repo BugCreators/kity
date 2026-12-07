@@ -3,14 +3,14 @@ import utils from '../core/utils.js';
 import { createClass, extendClass } from '../core/class.js';
 import Shape from './shape.js';
 
-var ShapeContainer = createClass('ShapeContainer', {
+const ShapeContainer = createClass('ShapeContainer', {
   base: Container,
 
   isShapeContainer: true,
 
   /* private */
-  handleAdd: function (shape, index) {
-    var parent = this.getShapeNode();
+  handleAdd(shape, index) {
+    const parent = this.getShapeNode();
     parent.insertBefore(shape.node, parent.childNodes[index] || null);
     shape.trigger('add', {
       container: this,
@@ -21,8 +21,8 @@ var ShapeContainer = createClass('ShapeContainer', {
   },
 
   /* private */
-  handleRemove: function (shape, _index) {
-    var parent = this.getShapeNode();
+  handleRemove(shape, _index) {
+    const parent = this.getShapeNode();
     parent.removeChild(shape.node);
     shape.trigger('remove', {
       container: this,
@@ -33,42 +33,42 @@ var ShapeContainer = createClass('ShapeContainer', {
   },
 
   /* private */
-  notifyTreeModification: function (type, container) {
-    this.eachItem(function (index, shape) {
+  notifyTreeModification(type, container) {
+    this.eachItem((index, shape) => {
       if (shape.notifyTreeModification) {
         shape.notifyTreeModification(type, container);
       }
       shape.trigger(type, {
-        container: container,
+        container,
       });
     });
   },
 
   /* public */
-  getShape: function (index) {
+  getShape(index) {
     return this.getItem(index);
   },
 
   /* public */
-  addShape: function (shape, index) {
+  addShape(shape, index) {
     return this.addItem(shape, index);
   },
 
-  put: function (shape) {
+  put(shape) {
     this.addShape(shape);
     return shape;
   },
 
-  appendShape: function (shape) {
+  appendShape(shape) {
     return this.addShape(shape);
   },
 
-  prependShape: function (shape) {
+  prependShape(shape) {
     return this.addShape(shape, 0);
   },
 
-  replaceShape: function (replacer, origin) {
-    var index = this.indexOf(origin);
+  replaceShape(replacer, origin) {
+    const index = this.indexOf(origin);
     if (index === -1) {
       return;
     }
@@ -77,39 +77,39 @@ var ShapeContainer = createClass('ShapeContainer', {
     return this;
   },
 
-  addShapeBefore: function (shape, refer) {
-    var index = this.indexOf(refer);
+  addShapeBefore(shape, refer) {
+    const index = this.indexOf(refer);
     return this.addShape(shape, index);
   },
 
-  addShapeAfter: function (shape, refer) {
-    var index = this.indexOf(refer);
+  addShapeAfter(shape, refer) {
+    const index = this.indexOf(refer);
     return this.addShape(shape, index === -1 ? undefined : index + 1);
   },
 
   /* public */
-  addShapes: function (shapes) {
+  addShapes(shapes) {
     return this.addItems(shapes);
   },
 
   /* public */
-  removeShape: function (index) {
+  removeShape(index) {
     return this.removeItem(index);
   },
 
-  getShapes: function () {
+  getShapes() {
     return this.getItems();
   },
 
-  getShapesByType: function (name) {
-    var shapes = [];
+  getShapesByType(name) {
+    const shapes = [];
 
     function getShapes(shape) {
       if (name.toLowerCase() == shape.getType().toLowerCase()) {
         shapes.push(shape);
       }
       if (shape.isShapeContainer) {
-        utils.each(shape.getShapes(), function (n) {
+        utils.each(shape.getShapes(), (n) => {
           getShapes(n);
         });
       }
@@ -119,39 +119,39 @@ var ShapeContainer = createClass('ShapeContainer', {
   },
 
   /* public */
-  getShapeById: function (id) {
+  getShapeById(id) {
     return this.getShapeNode().getElementById(id).shape;
   },
 
-  arrangeShape: function (shape, index) {
+  arrangeShape(shape, index) {
     return this.removeShape(shape).addShape(shape, index);
   },
 
   /* protected */
-  getShapeNode: function () {
+  getShapeNode() {
     return this.shapeNode || this.node; // 最佳可能
   },
 });
 
 extendClass(Shape, {
-  bringTo: function (index) {
+  bringTo(index) {
     this.container.arrangeShape(this, index);
     return this;
   },
-  bringFront: function () {
+  bringFront() {
     return this.bringTo(this.container.indexOf(this) + 1);
   },
-  bringBack: function () {
+  bringBack() {
     return this.bringTo(this.container.indexOf(this) - 1);
   },
-  bringTop: function () {
+  bringTop() {
     this.container.removeShape(this).addShape(this);
     return this;
   },
-  bringRear: function () {
+  bringRear() {
     return this.bringTo(0);
   },
-  bringRefer: function (referShape, offset) {
+  bringRefer(referShape, offset) {
     if (referShape.container) {
       if (this.remove) {
         this.remove();
@@ -160,13 +160,13 @@ extendClass(Shape, {
     }
     return this;
   },
-  bringAbove: function (referShape) {
+  bringAbove(referShape) {
     return this.bringRefer(referShape);
   },
-  bringBelow: function (referShape) {
+  bringBelow(referShape) {
     return this.bringRefer(referShape, 1);
   },
-  replaceBy: function (newShape) {
+  replaceBy(newShape) {
     if (this.container) {
       newShape.bringAbove(this);
       this.remove();

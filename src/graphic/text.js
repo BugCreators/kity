@@ -4,19 +4,19 @@ import svg from './svg.js';
 import utils from '../core/utils.js';
 import { createClass } from '../core/class.js';
 
-var offsetHash = {};
+const offsetHash = {};
 
 function getTextBoundOffset(text) {
-  var font = text._cachedFontHash;
+  const font = text._cachedFontHash;
 
   if (offsetHash[font]) {
     return offsetHash[font];
   }
 
-  var textContent = text.getContent();
+  const textContent = text.getContent();
   text.setContent('百度Fex');
 
-  var bbox = text.getBoundaryBox(),
+  const bbox = text.getBoundaryBox(),
     y = text.getY();
 
   if (!bbox.height)
@@ -26,7 +26,7 @@ function getTextBoundOffset(text) {
       middle: 0,
     };
 
-  var topOffset = y - bbox.y + +text.node.getAttribute('dy'),
+  const topOffset = y - bbox.y + +text.node.getAttribute('dy'),
     bottomOffset = topOffset - bbox.height;
 
   text.setContent(textContent);
@@ -43,7 +43,7 @@ export default createClass('Text', {
 
   mixins: [ShapeContainer],
 
-  constructor: function (content) {
+  constructor(content) {
     this.callBase('text');
     if (content !== undefined) {
       this.setContent(content);
@@ -51,14 +51,14 @@ export default createClass('Text', {
     this._buildFontHash();
   },
 
-  fixPosition: function () {
+  fixPosition() {
     if (!this.__fixedPosition) {
       this.setVerticalAlign(this.getVerticalAlign());
     }
   },
 
-  _buildFontHash: function () {
-    var style = window.getComputedStyle(this.node);
+  _buildFontHash() {
+    const style = window.getComputedStyle(this.node);
 
     this._cachedFontHash = [
       style.fontFamily,
@@ -70,16 +70,16 @@ export default createClass('Text', {
     ].join('-');
   },
 
-  _fontChanged: function (font) {
-    var last = this._lastFont;
-    var current = utils.extend({}, last, font);
+  _fontChanged(font) {
+    const last = this._lastFont;
+    const current = utils.extend({}, last, font);
 
     if (!last) {
       this._lastFont = font;
       return true;
     }
 
-    var changed =
+    const changed =
       last.family != current.family ||
       last.size != current.size ||
       last.style != current.style ||
@@ -90,26 +90,26 @@ export default createClass('Text', {
     return changed;
   },
 
-  setX: function (x) {
+  setX(x) {
     this.node.setAttribute('x', x);
     return this;
   },
-  setPosition: function (x, y) {
+  setPosition(x, y) {
     return this.setX(x).setY(y);
   },
-  setY: function (y) {
+  setY(y) {
     this.node.setAttribute('y', y);
     return this;
   },
-  getX: function () {
+  getX() {
     return +this.node.getAttribute('x') || 0;
   },
 
-  getY: function () {
+  getY() {
     return +this.node.getAttribute('y') || 0;
   },
 
-  setFont: function (font) {
+  setFont(font) {
     this.callBase(font);
     if (this._fontChanged(font)) {
       this._buildFontHash();
@@ -118,19 +118,19 @@ export default createClass('Text', {
     return this;
   },
 
-  setTextAnchor: function (anchor) {
+  setTextAnchor(anchor) {
     this.node.setAttribute('text-anchor', anchor);
     return this;
   },
 
-  getTextAnchor: function () {
+  getTextAnchor() {
     return this.node.getAttribute('text-anchor') || 'start';
   },
 
   // top/bottom/middle/baseline
-  setVerticalAlign: function (align) {
+  setVerticalAlign(align) {
     this.whenPaperReady(function () {
-      var dy;
+      let dy;
       switch (align) {
         case 'top':
           dy = getTextBoundOffset(this).top;
@@ -151,24 +151,24 @@ export default createClass('Text', {
     return this;
   },
 
-  getVerticalAlign: function () {
+  getVerticalAlign() {
     return this.verticalAlign || 'baseline';
   },
 
-  setStartOffset: function (offset) {
+  setStartOffset(offset) {
     // only for text path
     if (this.shapeNode != this.node) {
       this.shapeNode.setAttribute('startOffset', offset * 100 + '%');
     }
   },
 
-  addSpan: function (span) {
+  addSpan(span) {
     this.addShape(span);
     return this;
   },
 
-  setPath: function (path) {
-    var textpath = this.shapeNode;
+  setPath(path) {
+    let textpath = this.shapeNode;
     if (this.shapeNode == this.node) {
       // 当前还不是 textpath
       textpath = this.shapeNode = svg.createNode('textPath');

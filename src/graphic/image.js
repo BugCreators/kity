@@ -4,7 +4,7 @@ import Shape from './shape.js';
 export default createClass('Image', {
   base: Shape,
 
-  constructor: function (url, width, height, x, y) {
+  constructor(url, width, height, x, y) {
     this.callBase('image');
     this.url = url;
     this.width = width || 0;
@@ -15,7 +15,7 @@ export default createClass('Image', {
     this.update();
   },
 
-  update: function () {
+  update() {
     this.node.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', this.url);
     this.node.setAttribute('x', this.x);
     this.node.setAttribute('y', this.y);
@@ -25,53 +25,53 @@ export default createClass('Image', {
     return this;
   },
 
-  setUrl: function (url) {
+  setUrl(url) {
     this.url = url === '' ? null : url;
 
     return this.update();
   },
 
-  getUrl: function () {
+  getUrl() {
     return this.url;
   },
 
-  setWidth: function (width) {
+  setWidth(width) {
     this.width = width;
 
     return this.update();
   },
 
-  getWidth: function () {
+  getWidth() {
     return this.width;
   },
 
-  setHeight: function (height) {
+  setHeight(height) {
     this.height = height;
 
     return this.update();
   },
 
-  getHeight: function () {
+  getHeight() {
     return this.height;
   },
 
-  setX: function (x) {
+  setX(x) {
     this.x = x;
 
     return this.update();
   },
 
-  getX: function () {
+  getX() {
     return this.x;
   },
 
-  setY: function (y) {
+  setY(y) {
     this.y = y;
 
     return this.update();
   },
 
-  getY: function () {
+  getY() {
     return this.y;
   },
 });

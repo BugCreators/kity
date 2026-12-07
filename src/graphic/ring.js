@@ -2,19 +2,19 @@ import { createClass } from '../core/class.js';
 import Sweep from './sweep.js';
 export default createClass({
   base: Sweep,
-  constructor: function (innerRadius, outerRadius) {
+  constructor(innerRadius, outerRadius) {
     this.callBase([innerRadius, outerRadius], 360, 0);
   },
-  getInnerRadius: function () {
+  getInnerRadius() {
     return this.getSectionArray()[0];
   },
-  getOuterRadius: function () {
+  getOuterRadius() {
     return this.getSectionArray()[1];
   },
-  setInnerRadius: function (value) {
+  setInnerRadius(value) {
     this.setSectionArray([value, this.getOuterRadius()]);
   },
-  setOuterRadius: function (value) {
+  setOuterRadius(value) {
     this.setSectionArray([this.getInnerRadius(), value]);
   },
 });

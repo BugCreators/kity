@@ -1,23 +1,23 @@
 import kity from '../index.js';
 
 window.onload = function () {
-  var paper = new kity.Paper(document.body);
+  const paper = new kity.Paper(document.body);
   paper.setViewBox(0, 0, 1200, 600);
 
   // 定义反弹动画器
-  var bounce = new kity.Animator(0, 400, function (target, y, timeline) {
+  const bounce = new kity.Animator(0, 400, (target, y, timeline) => {
     target.translate(0, timeline.getDelta());
   });
 
   // 定义颜色动画器
-  var colorChanger = new kity.Animator({
-    beginValue: function (target) {
+  const colorChanger = new kity.Animator({
+    beginValue(target) {
       return target.color;
     },
-    finishValue: function (target) {
+    finishValue(target) {
       return target.color.inc('h', 90);
     },
-    setter: function (target, color) {
+    setter(target, color) {
       target.fill(color);
     },
   });
@@ -27,9 +27,9 @@ window.onload = function () {
     e.target.scale(1 + Math.sign(Math.random() - 0.5) * Math.random());
   }
 
-  for (var i = 0; i < 200; i++) {
-    var color = kity.Color.createHSL((i * 30) % 360, 80, 50);
-    var copy = new kity.Rect(5, 20, 0, 10).translate(i * 5, 0);
+  for (let i = 0; i < 200; i++) {
+    const color = kity.Color.createHSL((i * 30) % 360, 80, 50);
+    const copy = new kity.Rect(5, 20, 0, 10).translate(i * 5, 0);
     copy.color = color;
     copy.fill(color);
 

@@ -4,9 +4,9 @@ import Vector from './vector.js';
 import Matrix from './matrix.js';
 import { extendClass } from '../core/class.js';
 
-var g = {};
+const g = {};
 
-var pathCommand = /([achlmrqstvz])[\s,]*((-?\d*\.?\d*(?:e[-+]?\d+)?[\s]*,?\s*)+)/gi,
+const pathCommand = /([achlmrqstvz])[\s,]*((-?\d*\.?\d*(?:e[-+]?\d+)?[\s]*,?\s*)+)/gi,
   pathValues = /(-?\d*\.?\d*(?:e[-+]?\d+)?)\s*,?\s*/gi,
   paramCounts = {
     a: 7,
@@ -22,8 +22,11 @@ var pathCommand = /([achlmrqstvz])[\s,]*((-?\d*\.?\d*(?:e[-+]?\d+)?[\s]*,?\s*)+)
   };
 
 function pathClone(path) {
-  var result, i, j, segment, segmentCopy;
-  result = [];
+  let i;
+  let j;
+  let segment;
+  let segmentCopy;
+  const result = [];
   for (i = 0; i < path.length; i++) {
     segment = path[i];
     result.push((segmentCopy = []));
@@ -41,15 +44,14 @@ function pathClone(path) {
 // from raphael.js
 function cacher(f, scope, postprocessor) {
   function repush(array, item) {
-    for (var i = 0, ii = array.length; i < ii; i++)
+    for (let i = 0, ii = array.length; i < ii; i++)
       if (array[i] === item) {
         return array.push(array.splice(i, 1)[0]);
       }
   }
 
-  function newf() {
-    var arg = Array.prototype.slice.call(arguments, 0),
-      args = arg.join('\u2400'),
+  function newf(...arg) {
+    const args = arg.join('\u2400'),
       cache = (newf.cache = newf.cache || {}),
       count = (newf.count = newf.count || []);
     if (cache.hasOwnProperty(args)) {
@@ -107,13 +109,13 @@ g.pathToString = function (pathSegment) {
  * @param  {String} pathString Path 字符串
  * @return {Array}
  */
-g.parsePathString = cacher(function (pathString) {
-  var data = [];
-  pathString.replace(pathCommand, function (a, b, c) {
-    var params = [],
-      name = b.toLowerCase();
+g.parsePathString = cacher((pathString) => {
+  const data = [];
+  pathString.replace(pathCommand, (a, b, c) => {
+    const params = [];
+    let name = b.toLowerCase();
 
-    c.replace(pathValues, function (a, b) {
+    c.replace(pathValues, (a, b) => {
       if (b) params.push(+b);
     });
 
@@ -157,15 +159,22 @@ g.parsePathString = cacher(function (pathString) {
  *     var absPath = kity.g.pathToAbsolute(path);
  *     // 返回 [['M', 10, 10], ['L', 60, 60]]
  */
-g.pathToAbsolute = cacher(function (path) {
-  var pathArray = path.isUniform ? path : g.parsePathString(g.pathToString(path));
-  var res = [],
-    x = 0,
-    y = 0,
-    mx = 0,
-    my = 0,
-    start = 0;
-  var r, pa, i, j, k, ii, jj, kk;
+g.pathToAbsolute = cacher((path) => {
+  const pathArray = path.isUniform ? path : g.parsePathString(g.pathToString(path));
+  const res = [];
+  let x = 0;
+  let y = 0;
+  let mx = 0;
+  let my = 0;
+  let start = 0;
+  let r;
+  let pa;
+  let i;
+  let j;
+  let k;
+  let ii;
+  let jj;
+  let kk;
 
   if (pathArray[0][0] == 'M') {
     x = +pathArray[0][1];
@@ -241,49 +250,39 @@ function a2c(x1, y1, rx, ry, angle, laf, sf, x2, y2, recursive) {
   // copy from raphael.js
   // for more information of where this math came from visit:
   // http://www.w3.org/TR/SVG11/implnote.html#ArcImplementationNotes
-  var math = Math,
-    PI = math.PI,
-    abs = Math.abs,
-    _120 = (PI * 120) / 180,
-    rad = (PI / 180) * (+angle || 0),
-    res = [],
-    xy,
-    rotate = function (x, y, rad) {
-      var X = x * math.cos(rad) - y * math.sin(rad),
-        Y = x * math.sin(rad) + y * math.cos(rad);
-      return {
-        x: X,
-        y: Y,
-      };
+  const math = Math;
+  const PI = math.PI;
+  const abs = Math.abs;
+  const _120 = (PI * 120) / 180;
+  const rad = (PI / 180) * (+angle || 0);
+  let res = [];
+  let xy;
+  const rotate = function (x, y, rad) {
+    const X = x * math.cos(rad) - y * math.sin(rad),
+      Y = x * math.sin(rad) + y * math.cos(rad);
+    return {
+      x: X,
+      y: Y,
     };
-  var h,
-    x,
-    y,
-    rx2,
-    ry2,
-    k,
-    cx,
-    cy,
-    f1,
-    f2,
-    df,
-    f2old,
-    x2old,
-    y2old,
-    c1,
-    s1,
-    c2,
-    s2,
-    t,
-    hx,
-    hy,
-    m1,
-    m2,
-    m3,
-    m4,
-    newres,
-    i,
-    ii;
+  };
+  let h;
+  let x;
+  let y;
+  let rx2;
+  let ry2;
+  let k;
+  let cx;
+  let cy;
+  let f1;
+  let f2;
+  let df;
+  let f2old;
+  let x2old;
+  let y2old;
+
+  let newres;
+  let i;
+  let ii;
 
   if (!recursive) {
     xy = rotate(x1, y1, -rad);
@@ -338,17 +337,17 @@ function a2c(x1, y1, rx, ry, angle, laf, sf, x2, y2, recursive) {
     res = a2c(x2, y2, rx, ry, angle, 0, sf, x2old, y2old, [f2, f2old, cx, cy]);
   }
   df = f2 - f1;
-  c1 = math.cos(f1);
-  s1 = math.sin(f1);
-  c2 = math.cos(f2);
-  s2 = math.sin(f2);
-  t = math.tan(df / 4);
-  hx = (4 / 3) * rx * t;
-  hy = (4 / 3) * ry * t;
-  m1 = [x1, y1];
-  m2 = [x1 + hx * s1, y1 - hy * c1];
-  m3 = [x2 + hx * s2, y2 - hy * c2];
-  m4 = [x2, y2];
+  const c1 = math.cos(f1);
+  const s1 = math.sin(f1);
+  const c2 = math.cos(f2);
+  const s2 = math.sin(f2);
+  const t = math.tan(df / 4);
+  const hx = (4 / 3) * rx * t;
+  const hy = (4 / 3) * ry * t;
+  const m1 = [x1, y1];
+  const m2 = [x1 + hx * s1, y1 - hy * c1];
+  const m3 = [x2 + hx * s2, y2 - hy * c2];
+  const m4 = [x2, y2];
   m2[0] = 2 * m1[0] - m2[0];
   m2[1] = 2 * m1[1] - m2[1];
 
@@ -367,7 +366,7 @@ function a2c(x1, y1, rx, ry, angle, laf, sf, x2, y2, recursive) {
 // 把二次贝塞尔曲线参数转化为三次贝塞尔曲线参数
 function q2c(x1, y1, ax, ay, x2, y2) {
   // copy from raphael.js
-  var _13 = 1 / 3,
+  const _13 = 1 / 3,
     _23 = 2 / 3;
   return [
     _13 * x1 + _23 * ax,
@@ -390,11 +389,20 @@ function q2c(x1, y1, ax, ay, x2, y2) {
  * @return {Array}
  *     转换后的 PathSegment，每一段都是 'C'
  */
-g.pathToCurve = cacher(function (path) {
-  var i, j, command, param;
-  var initPoint, currentPoint, endPoint, shouldClose, lastControlPoint, aussumedControlPoint;
-  var controlPoint1, controlPoint2;
-  var res = [];
+g.pathToCurve = cacher((path) => {
+  let i;
+  let j;
+  let command;
+  let param;
+  let initPoint;
+  let currentPoint;
+  let endPoint;
+  let shouldClose;
+  let lastControlPoint;
+  let aussumedControlPoint;
+  let controlPoint1;
+  let controlPoint2;
+  const res = [];
 
   // 处理的路径要求是一个绝对路径
   if (!path.isAbsolute) path = g.pathToAbsolute(path);
@@ -516,7 +524,7 @@ function cutBezier(bezierArray, t) {
       return p + t * (q - p);
     };
   }
-  var _ = __(t || 0.5),
+  const _ = __(t || 0.5),
     ba = bezierArray,
     ax = ba[0],
     ay = ba[1],
@@ -581,7 +589,7 @@ g.cutBezier = cacher(cutBezier);
  *     长度为 8 的数组，表示给定贝塞尔曲线的子段
  */
 g.subBezier = function (bezierArray, t, t0) {
-  var b2t = cutBezier(bezierArray, t)[0];
+  const b2t = cutBezier(bezierArray, t)[0];
   return t0 ? cutBezier(b2t, t0 / t)[1] : b2t;
 };
 
@@ -600,8 +608,8 @@ g.subBezier = function (bezierArray, t, t0) {
  *     p.tan: 在 t 处的切线方向（类型为 kity.Vector，模为 1）
  */
 g.pointAtBezier = function (bezierArray, t) {
-  var b2t = cutBezier(bezierArray, t)[0];
-  var p = Point.parse(b2t.slice(6)),
+  const b2t = cutBezier(bezierArray, t)[0];
+  const p = Point.parse(b2t.slice(6)),
     c = Point.parse(b2t.slice(4, 2)),
     v = Vector.fromPoints(c, p);
   if (t === 0) {
@@ -623,10 +631,10 @@ g.pointAtBezier = function (bezierArray, t) {
  *
  * @return {Number} 贝塞尔曲线的长度
  */
-g.bezierLength = cacher(function bezierLength(bezierArray) {
+g.bezierLength = cacher((bezierArray) => {
   // 表示（c[0]*t^4 + c[1]*t^3 + c[2]*t^2 + c[3]*t^1 + c[4])^(1/2)的函数
   function f(x) {
-    var m = c0 * Math.pow(x, 4) + c1 * Math.pow(x, 3) + c2 * Math.pow(x, 2) + c3 * x + c4;
+    let m = c0 * Math.pow(x, 4) + c1 * Math.pow(x, 3) + c2 * Math.pow(x, 2) + c3 * x + c4;
     if (m < 0) {
       m = 0;
     }
@@ -634,29 +642,27 @@ g.bezierLength = cacher(function bezierLength(bezierArray) {
   }
 
   // 用Newton-Cotes型求积公式
-  var arr = bezierArray;
+  const arr = bezierArray;
 
   // 三次贝塞尔曲线函数求导后，求出对应的方程系数，用cx[],cy[]表示x`(t)和y`(t)的系数
-  var cx0, cx1, cx2;
-  var cy0, cy1, cy2;
+
   // 用c[]表示x`(t)^2 + y`(t)^2的结果的系数
-  var c0, c1, c2, c3, c4;
 
   // 求x`(t) 和 y`(t)的系数
-  cx0 = -3 * arr[0] + 9 * arr[2] - 9 * arr[4] + 3 * arr[6];
-  cx1 = 6 * arr[0] - 12 * arr[2] + 6 * arr[4];
-  cx2 = -3 * arr[0] + 3 * arr[2];
+  const cx0 = -3 * arr[0] + 9 * arr[2] - 9 * arr[4] + 3 * arr[6];
+  const cx1 = 6 * arr[0] - 12 * arr[2] + 6 * arr[4];
+  const cx2 = -3 * arr[0] + 3 * arr[2];
 
-  cy0 = -3 * arr[1] + 9 * arr[3] - 9 * arr[5] + 3 * arr[7];
-  cy1 = 6 * arr[1] - 12 * arr[3] + 6 * arr[5];
-  cy2 = -3 * arr[1] + 3 * arr[3];
+  const cy0 = -3 * arr[1] + 9 * arr[3] - 9 * arr[5] + 3 * arr[7];
+  const cy1 = 6 * arr[1] - 12 * arr[3] + 6 * arr[5];
+  const cy2 = -3 * arr[1] + 3 * arr[3];
 
   // 求x`(t)^2 + y`(t)^2的结果的系数 c[]
-  c0 = Math.pow(cx0, 2) + Math.pow(cy0, 2);
-  c1 = 2 * (cx0 * cx1 + cy0 * cy1);
-  c2 = 2 * (cx0 * cx2 + cy0 * cy2) + Math.pow(cx1, 2) + Math.pow(cy1, 2);
-  c3 = 2 * (cx1 * cx2 + cy1 * cy2);
-  c4 = Math.pow(cx2, 2) + Math.pow(cy2, 2);
+  const c0 = Math.pow(cx0, 2) + Math.pow(cy0, 2);
+  const c1 = 2 * (cx0 * cx1 + cy0 * cy1);
+  const c2 = 2 * (cx0 * cx2 + cy0 * cy2) + Math.pow(cx1, 2) + Math.pow(cy1, 2);
+  const c3 = 2 * (cx1 * cx2 + cy1 * cy2);
+  const c4 = Math.pow(cx2, 2) + Math.pow(cy2, 2);
 
   // 用cotes积分公式求值
   return (
@@ -670,10 +676,16 @@ g.bezierLength = cacher(function bezierLength(bezierArray) {
 
 // 计算一个 pathSegment 中每一段的在整体中所占的长度范围，以及总长度
 // 方法要求每一段都是贝塞尔曲线
-var getBezierPathSegmentRanges = cacher(function (pathSegment) {
-  var i, ii, segment, position, bezierLength, segmentRanges, totalLength;
+const getBezierPathSegmentRanges = cacher((pathSegment) => {
+  let i;
+  let ii;
+  let segment;
+  let position;
+  let bezierLength;
 
-  segmentRanges = [];
+  let totalLength;
+
+  const segmentRanges = [];
 
   // 总长度
   totalLength = 0;
@@ -719,7 +731,7 @@ var getBezierPathSegmentRanges = cacher(function (pathSegment) {
  *     子路径的 PathSegment
  */
 g.subPath = function (path, t1, t0) {
-  var dt;
+  let dt;
 
   t0 = t0 || 0;
   dt = t1 - t0;
@@ -736,24 +748,30 @@ g.subPath = function (path, t1, t0) {
   }
 
   // path 每一段在整体中的长度区间
-  var segmentRanges = getBezierPathSegmentRanges(path);
+  const segmentRanges = getBezierPathSegmentRanges(path);
 
   // path 总长度
-  var totalLength = segmentRanges.totalLength;
+  const totalLength = segmentRanges.totalLength;
 
   // t1 和 t0 位置命中的长度位置
-  var t1Length = totalLength * t1,
+  const t1Length = totalLength * t1,
     t0Length = totalLength * (t0 || 0);
 
   // 产生的子路径
-  var subPath = [];
+  const subPath = [];
 
   // 迭代变量，a 是一段的长度区间左值，b 是右值，d 是区间长度
-  var i, ii, a, b, d;
+  let i;
+  let ii;
+  let a;
+  let b;
+  let d;
 
-  var position;
+  let position;
 
-  var bezier, subBezier, stared;
+  let bezier;
+  let subBezier;
+  let stared;
 
   for (i = 0, ii = path.length; i < ii; i++) {
     if (path[i][0] == 'M') {
@@ -850,8 +868,8 @@ g.pointAtPath = function (path, t) {
   if (!path.isCurve) {
     path = g.pathToCurve(path);
   }
-  var subPath = g.subPath(path, t);
-  var lastCurve =
+  const subPath = g.subPath(path, t);
+  let lastCurve =
     subPath[subPath.length - 1][0] == 'Z'
       ? subPath[subPath.length - 2]
       : subPath[subPath.length - 1];
@@ -859,7 +877,7 @@ g.pointAtPath = function (path, t) {
   // 跳过 'C' 命令，只留参数
   lastCurve = lastCurve.slice(1);
 
-  var p = Point.parse(lastCurve.slice(4)),
+  const p = Point.parse(lastCurve.slice(4)),
     c = Point.parse(lastCurve.slice(2, 4));
 
   p.tan = Vector.fromPoints(c, p).normalize();
@@ -876,12 +894,12 @@ g.pointAtPath = function (path, t) {
  * @return {Number}
  *     路径的长度
  */
-g.pathLength = cacher(function (path) {
+g.pathLength = cacher((path) => {
   if (!path.isCurve) {
     path = g.pathToCurve(path);
   }
   // path 每一段在整体中的长度区间
-  var segmentRanges = getBezierPathSegmentRanges(path);
+  const segmentRanges = getBezierPathSegmentRanges(path);
   return segmentRanges.totalLength;
 });
 
@@ -894,14 +912,15 @@ g.pathLength = cacher(function (path) {
  * @return {Array}
  *     关键点的集合
  */
-g.pathKeyPoints = cacher(function (path) {
-  var i, ii, keyPoints;
+g.pathKeyPoints = cacher((path) => {
+  let i;
+  let ii;
 
   if (!path.isCurve) {
     path = g.pathToCurve(path);
   }
 
-  keyPoints = [];
+  const keyPoints = [];
   for (i = 0, ii = path.length; i < ii; i++) {
     if (path[i][0] == 'z') continue;
 
@@ -913,12 +932,12 @@ g.pathKeyPoints = cacher(function (path) {
 
 // 对比两个路径的关键位置，在合适的位置切割合适的路径，使得两个路径的段数一致
 // TODO: 使用插值算法，使对应点更合理
-var alignCurve = cacher(function (path1, path2) {
+const alignCurve = cacher((path1, path2) => {
   if (!path1.isCurve) path1 = g.pathToCurve(path1);
   if (!path2.isCurve) path2 = g.pathToCurve(path2);
 
-  var p1 = pathClone(path1);
-  var p2 = pathClone(path2);
+  const p1 = pathClone(path1);
+  const p2 = pathClone(path2);
 
   p1.i = 0;
   p2.i = 0;
@@ -934,7 +953,7 @@ var alignCurve = cacher(function (path1, path2) {
   }
 
   function point(p, i) {
-    var _param = param(p, i);
+    const _param = param(p, i);
     return _param && _param.slice(-2);
   }
 
@@ -957,8 +976,8 @@ var alignCurve = cacher(function (path1, path2) {
   }
 
   function fill(p) {
-    var lastPoint;
-    var i = 1;
+    let lastPoint;
+    let i = 1;
 
     while (!lastPoint) {
       lastPoint = point(p, p.length - i++);
@@ -1020,11 +1039,11 @@ g.pathTween = function (path1, path2, t) {
   if (t === 0) return path1;
   if (t === 1) return path2;
 
-  var aligned = alignCurve(path1, path2);
-  var result = [],
-    seg,
-    i,
-    j;
+  const aligned = alignCurve(path1, path2);
+  const result = [];
+  let seg;
+  let i;
+  let j;
 
   path1 = aligned[0];
   path2 = aligned[1];
@@ -1053,14 +1072,18 @@ g.pathTween = function (path1, path2, t) {
  * @return {Array}
  *     变换后的路径
  */
-g.transformPath = cacher(function (path, matrix) {
-  var i, ii, j, result, pair;
+g.transformPath = cacher((path, matrix) => {
+  let i;
+  let ii;
+  let j;
+
+  let pair;
 
   if (!path.isCurve) {
     path = g.pathToCurve(path);
   }
 
-  result = [];
+  const result = [];
 
   for (i = 0, ii = path.length; i < ii; i++) {
     result.push([path[i][0]]);
@@ -1076,7 +1099,7 @@ g.transformPath = cacher(function (path, matrix) {
 
 // entend
 extendClass(Matrix, {
-  transformPath: function (path) {
+  transformPath(path) {
     return g.transformPath(path, this);
   },
 });

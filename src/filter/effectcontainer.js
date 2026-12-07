@@ -7,48 +7,48 @@ import Container from '../graphic/container.js';
 export default createClass('EffectContainer', {
   base: Container,
 
-  addEffect: function (_point, _pos) {
-    return this.addItem.apply(this, arguments);
+  addEffect(...args) {
+    return this.addItem(...args);
   },
 
-  prependEffect: function () {
-    return this.prependItem.apply(this, arguments);
+  prependEffect(...args) {
+    return this.prependItem(...args);
   },
 
-  appendEffect: function () {
-    return this.appendItem.apply(this, arguments);
+  appendEffect(...args) {
+    return this.appendItem(...args);
   },
 
-  removeEffect: function (_pos) {
-    return this.removeItem.apply(this, arguments);
+  removeEffect(...args) {
+    return this.removeItem(...args);
   },
 
-  addEffects: function () {
-    return this.addItems.apply(this, arguments);
+  addEffects(...args) {
+    return this.addItems(...args);
   },
 
-  setEffects: function () {
-    return this.setItems.apply(this, arguments);
+  setEffects(...args) {
+    return this.setItems(...args);
   },
 
-  getEffect: function () {
-    return this.getItem.apply(this, arguments);
+  getEffect(...args) {
+    return this.getItem(...args);
   },
 
-  getEffects: function () {
-    return this.getItems.apply(this, arguments);
+  getEffects(...args) {
+    return this.getItems(...args);
   },
 
-  getFirstEffect: function () {
-    return this.getFirstItem.apply(this, arguments);
+  getFirstEffect(...args) {
+    return this.getFirstItem(...args);
   },
 
-  getLastEffect: function () {
-    return this.getLastItem.apply(this, arguments);
+  getLastEffect(...args) {
+    return this.getLastItem(...args);
   },
 
-  handleAdd: function (effectItem, pos) {
-    var count = this.getEffects().length,
+  handleAdd(effectItem, pos) {
+    const count = this.getEffects().length,
       nextEffectItem = this.getItem(pos + 1);
 
     // 最后一个节点， 直接追加

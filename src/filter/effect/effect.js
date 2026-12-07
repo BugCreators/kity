@@ -6,37 +6,37 @@ import utils from '../../core/utils.js';
  * 该类型的对象不存储任何内部属性， 所有操作都是针对该类对象所维护的节点进行的
  */
 
-var Effect = createClass('Effect', {
-  constructor: function (type) {
+const Effect = createClass('Effect', {
+  constructor(type) {
     this.node = svg.createNode(type);
   },
 
-  getId: function () {
+  getId() {
     return this.node.id;
   },
 
-  setId: function (id) {
+  setId(id) {
     this.node.id = id;
 
     return this;
   },
 
-  set: function (key, value) {
+  set(key, value) {
     this.node.setAttribute(key, value);
 
     return this;
   },
 
-  get: function (key) {
+  get(key) {
     return this.node.getAttribute(key);
   },
 
-  getNode: function () {
+  getNode() {
     return this.node;
   },
 
   // 返回该效果的result
-  toString: function () {
+  toString() {
     return this.node.getAttribute('result') || '';
   },
 });

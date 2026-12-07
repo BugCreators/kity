@@ -6,34 +6,34 @@ export default createClass('PatternBrush', {
   base: Resource,
   mixins: [ShapeContainer],
 
-  constructor: function (paper) {
+  constructor(paper) {
     this.callBase('pattern', paper);
     this.node.setAttribute('patternUnits', 'userSpaceOnUse');
   },
-  setX: function (x) {
+  setX(x) {
     this.x = x;
     this.node.setAttribute('x', x);
     return this;
   },
-  setY: function (y) {
+  setY(y) {
     this.y = y;
     this.node.setAttribute('y', y);
     return this;
   },
-  setWidth: function (width) {
+  setWidth(width) {
     this.width = width;
     this.node.setAttribute('width', width);
     return this;
   },
-  setHeight: function (height) {
+  setHeight(height) {
     this.height = height;
     this.node.setAttribute('height', height);
     return this;
   },
-  getWidth: function () {
+  getWidth() {
     return this.width;
   },
-  getHeight: function () {
+  getHeight() {
     return this.height;
   },
 });

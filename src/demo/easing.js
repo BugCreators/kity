@@ -1,22 +1,22 @@
 import kity from '../index.js';
 
-var Paper = kity.Paper;
-var Group = kity.Group;
-var Path = kity.Path;
+const Paper = kity.Paper;
+const Group = kity.Group;
+const Path = kity.Path;
 
-var Matrix = kity.Matrix;
-var Animator = kity.Animator;
-var easingTable = kity.Easing;
+const Matrix = kity.Matrix;
+const Animator = kity.Animator;
+const easingTable = kity.Easing;
 
-var YMarker = kity.createClass({
+const YMarker = kity.createClass({
   base: Path,
-  constructor: function (x, w, h) {
+  constructor(x, w, h) {
     this.callBase();
     this.draw(x, w, h);
   },
-  draw: function (x, w, h) {
-    var drawer = this.getDrawer();
-    var hh = h / 2;
+  draw(x, w, h) {
+    const drawer = this.getDrawer();
+    const hh = h / 2;
     drawer.moveTo(x, 0);
     drawer.lineTo(x + hh, hh);
     drawer.lineTo(x + w, hh);
@@ -24,36 +24,36 @@ var YMarker = kity.createClass({
     drawer.lineTo(x + hh, -hh);
     drawer.close();
   },
-  mark: function (y) {
+  mark(y) {
     this.setMatrix(new Matrix().translate(0, y));
   },
 });
 
-var MarkerAnimator = kity.createClass({
+const MarkerAnimator = kity.createClass({
   base: Animator,
-  constructor: function (beginValue, finishValue) {
-    this.callBase(beginValue, finishValue, function (marker, value) {
+  constructor(beginValue, finishValue) {
+    this.callBase(beginValue, finishValue, (marker, value) => {
       marker.mark(value);
     });
   },
 });
 
-var EasingGraph = kity.createClass({
+const EasingGraph = kity.createClass({
   base: Paper,
-  constructor: function (container, easing) {
+  constructor(container, easing) {
     this.callBase(container);
     this.setViewBox(0, 0, 200, 120);
 
-    var x = [0, 150],
+    const x = [0, 150],
       y = [30, 90];
     this.draw(easing, x, y);
     this.bind(easing, x, y);
   },
-  draw: function (easing, x, y) {
+  draw(easing, x, y) {
     this.coordinate = new Group().scale(1, -1).translate(0, 120);
     this.coordinate.addShape(
       new Path().pipe(function () {
-        var d = this.getDrawer();
+        const d = this.getDrawer();
         d.moveTo(x[0], y[0]).lineTo(x[1], y[0]);
         d.moveTo(x[0], y[1]).lineTo(x[1], y[1]);
         this.fill('none');
@@ -62,9 +62,9 @@ var EasingGraph = kity.createClass({
     );
     this.coordinate.addShape(
       new Path().pipe(function () {
-        var d = this.getDrawer();
+        const d = this.getDrawer();
         d.moveTo(x[0], y[0]);
-        for (var t = x[0]; t <= x[1]; t += 1) {
+        for (let t = x[0]; t <= x[1]; t += 1) {
           d.lineTo(t, easing(t, y[0], y[1] - y[0], x[1] - x[0]));
         }
         this.fill('none');
@@ -73,21 +73,21 @@ var EasingGraph = kity.createClass({
     );
     this.addShape(this.coordinate);
   },
-  bind: function (easing, x, y) {
-    var marker = new YMarker(x[1] + 5, 25, 10);
+  bind(easing, x, y) {
+    const marker = new YMarker(x[1] + 5, 25, 10);
     marker.mark(y[0]);
     this.coordinate.addShape(marker);
     marker.fill('none');
 
-    var animator = new MarkerAnimator(y[0], y[1]);
-    var timeline = animator.create(marker, 1000, easing);
+    const animator = new MarkerAnimator(y[0], y[1]);
+    const timeline = animator.create(marker, 1000, easing);
 
-    this.on('mouseover', function () {
+    this.on('mouseover', () => {
       marker.fill('red');
       timeline.play();
     });
 
-    this.on('mouseout', function () {
+    this.on('mouseout', () => {
       marker.fill('none');
       timeline.stop();
       timeline.reset();
@@ -95,9 +95,9 @@ var EasingGraph = kity.createClass({
   },
 });
 
-for (var name in easingTable) {
-  var div = document.createElement('div');
-  var graph = new EasingGraph(div, easingTable[name]);
+for (const name in easingTable) {
+  const div = document.createElement('div');
+  const graph = new EasingGraph(div, easingTable[name]);
   graph.setWidth(200);
   graph.setHeight(120);
   document.body.appendChild(div);

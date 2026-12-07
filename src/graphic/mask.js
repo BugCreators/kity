@@ -5,22 +5,22 @@ import ShapeContainer from './shapecontainer.js';
  * 蒙板
  */
 
-var Mask = createClass('Mask', {
+const Mask = createClass('Mask', {
   base: Shape,
   mixins: [ShapeContainer],
 
-  constructor: function () {
+  constructor() {
     this.callBase('mask');
   },
 
-  mask: function (shape) {
+  mask(shape) {
     shape.getNode().setAttribute('mask', 'url(#' + this.getId() + ')');
     return this;
   },
 });
 
 extendClass(Shape, {
-  maskWith: function (mask) {
+  maskWith(mask) {
     mask.mask(this);
     return this;
   },

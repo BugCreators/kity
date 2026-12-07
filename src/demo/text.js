@@ -1,7 +1,7 @@
 import kity from '../index.js';
 
 window.onload = function () {
-  var paper = new kity.Paper(document.body);
+  const paper = new kity.Paper(document.body);
 
   paper.setWidth(600).setHeight(400);
 
@@ -14,7 +14,7 @@ window.onload = function () {
 
       this.setPath(
         new kity.Path().pipe(function () {
-          var d = this.getDrawer();
+          const d = this.getDrawer();
           d.moveTo(150, 200);
           d.carcTo(200, 450, 200);
           this.fill('none');

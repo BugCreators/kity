@@ -8,7 +8,7 @@ import Filter from './filter.js';
 export default createClass('GaussianblurFilter', {
   base: Filter,
 
-  constructor: function (stdDeviation) {
+  constructor(stdDeviation) {
     this.callBase();
 
     this.addEffect(new GaussianblurEffect(stdDeviation));

@@ -4,13 +4,13 @@ import Box from './box.js';
 import { createClass } from '../core/class.js';
 import Path from './path.js';
 
-var RectUtils = {};
+const RectUtils = {};
 
 Utils.extend(RectUtils, {
   //根据传递进来的width、height和radius属性，
   //获取最适合的radius值
-  formatRadius: function (width, height, radius) {
-    var minValue = Math.floor(Math.min(width / 2, height / 2));
+  formatRadius(width, height, radius) {
+    const minValue = Math.floor(Math.min(width / 2, height / 2));
 
     return Math.min(minValue, radius);
   },
@@ -21,7 +21,7 @@ Utils.extend(RectUtils, {
  * @description 表示一个矩形
  * @base kity.Path
  */
-var Rect = createClass('Rect', {
+const Rect = createClass('Rect', {
   base: Path,
 
   /**
@@ -34,7 +34,7 @@ var Rect = createClass('Rect', {
    * @param  {Number} y      矩形的初始化 y 坐标
    * @param  {Number} radius 矩形的初始化圆角大小
    */
-  constructor: function (width, height, x, y, radius) {
+  constructor(width, height, x, y, radius) {
     this.callBase();
 
     this.x = x || 0;
@@ -46,13 +46,13 @@ var Rect = createClass('Rect', {
     this.update();
   },
 
-  update: function () {
-    var x = this.x,
-      y = this.y,
-      w = this.width,
-      h = this.height,
-      r = this.radius;
-    var drawer = this.getDrawer().redraw();
+  update() {
+    const x = this.x;
+    const y = this.y;
+    let w = this.width;
+    let h = this.height;
+    const r = this.radius;
+    const drawer = this.getDrawer().redraw();
 
     if (!r) {
       // 直角
@@ -95,7 +95,7 @@ var Rect = createClass('Rect', {
    * rect.setWidth(300);
    * ```
    */
-  setWidth: function (width) {
+  setWidth(width) {
     this.width = width;
 
     return this.update();
@@ -113,7 +113,7 @@ var Rect = createClass('Rect', {
    * rect.setHeight(200);
    * ```
    */
-  setHeight: function (height) {
+  setHeight(height) {
     this.height = height;
 
     return this.update();
@@ -132,7 +132,7 @@ var Rect = createClass('Rect', {
    * rect.setSize(300, 200);
    * ```
    */
-  setSize: function (width, height) {
+  setSize(width, height) {
     this.width = width;
     this.height = height;
 
@@ -146,7 +146,7 @@ var Rect = createClass('Rect', {
    * @description 使用一个 kity 的盒子数据，
    * @param {kity.Box} box 盒子数据
    */
-  setBox: function (box) {
+  setBox(box) {
     this.x = box.x;
     this.y = box.y;
     this.width = box.width;
@@ -155,26 +155,26 @@ var Rect = createClass('Rect', {
     return this.update();
   },
 
-  getBox: function () {
+  getBox() {
     return new Box(this.x, this.y, this.width, this.height);
   },
 
-  getRadius: function () {
+  getRadius() {
     return this.radius;
   },
 
-  setRadius: function (radius) {
+  setRadius(radius) {
     this.radius = RectUtils.formatRadius(this.width, this.height, radius || 0);
     return this.update();
   },
 
-  getPosition: function () {
+  getPosition() {
     return new Point(this.x, this.y);
   },
 
-  setPosition: function (x, y) {
+  setPosition(x, y) {
     if (arguments.length == 1) {
-      var p = Point.parse(arguments[0]);
+      const p = Point.parse(arguments[0]);
       y = p.y;
       x = p.x;
     }
@@ -184,28 +184,28 @@ var Rect = createClass('Rect', {
     return this.update();
   },
 
-  getWidth: function () {
+  getWidth() {
     return this.width;
   },
 
-  getHeight: function () {
+  getHeight() {
     return this.height;
   },
 
-  getPositionX: function () {
+  getPositionX() {
     return this.x;
   },
 
-  getPositionY: function () {
+  getPositionY() {
     return this.y;
   },
 
-  setPositionX: function (x) {
+  setPositionX(x) {
     this.x = x;
     return this.update();
   },
 
-  setPositionY: function (y) {
+  setPositionY(y) {
     this.y = y;
     return this.update();
   },

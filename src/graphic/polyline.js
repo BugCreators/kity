@@ -4,7 +4,7 @@ import Poly from './poly.js';
 export default createClass('Polyline', {
   base: Poly,
 
-  constructor: function (points) {
+  constructor(points) {
     this.callBase(points);
   },
 });

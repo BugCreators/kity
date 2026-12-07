@@ -10,14 +10,14 @@ import { createClass } from '../core/class.js';
  */
 
 export default createClass('Resource', {
-  constructor: function (nodeType, paper) {
+  constructor(nodeType, paper) {
     this.callBase();
     this.node = svg.createNode(nodeType);
     if (paper) {
       paper.addResource(this);
     }
   },
-  toString: function () {
+  toString() {
     return 'url(#' + this.node.id + ')';
   },
 });

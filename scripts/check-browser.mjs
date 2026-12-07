@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { readFile, readdir } from 'node:fs/promises';
 import { serve, launch, snapshot } from './browser-helpers.mjs';
 
 const fixture = JSON.parse(
   await readFile(new URL('../test/fixtures/legacy-svg.json', import.meta.url), 'utf8'),
 );
+const legacy = execFileSync('git', ['show', fixture.commit + ':' + fixture.file]);
+assert.equal(createHash('sha256').update(legacy).digest('hex'), fixture.sha256);
 async function pages(directory) {
   return (
     await Promise.all(
@@ -41,6 +45,16 @@ try {
   }
   console.log('PASS homepage and ' + examples.length + ' examples under a deployment subdirectory');
 
+  // Font metrics vary by browser version. Compare every box against the same
+  // immutable legacy script in the current browser, as well as the stored SVG.
+  const referencePage = await browser.newPage();
+  await referencePage.goto(server.origin + '/blank.html');
+  await referencePage.addScriptTag({ content: legacy.toString('utf8') });
+  const reference = await snapshot(referencePage);
+  assert.deepEqual(reference.api, fixture.api);
+  assert.equal(reference.svg, fixture.svg);
+  await referencePage.close();
+
   for (const filename of [
     'kity.esm.js',
     'kity.js',
@@ -75,11 +89,37 @@ try {
       true,
       filename + ': preserve native CustomEvent',
     );
+    assert.deepEqual(actual, reference, filename + ': original API/SVG/geometry');
+    const overloads = await page.evaluate(() => {
+      const shape = new window.kity.Rect(10, 10);
+      const states = [];
+      for (const setter of ['setTranslate', 'setRotate', 'setScale']) {
+        const key = setter.slice(3).toLowerCase();
+        shape[setter]();
+        states.push(shape.transform[key]);
+        shape[setter](undefined);
+        states.push(shape.transform[key]);
+        shape[setter](null);
+        states.push(shape.transform[key]);
+        shape[setter](2, 3, 4);
+        states.push(shape.transform[key]);
+      }
+      const path = new window.kity.Path();
+      path
+        .getDrawer()
+        .moveTo(10, 20)
+        .lineBy(5, 6)
+        .arcBy(10, 20, 0, 0, 1, 30, 40)
+        .carcTo(5, 0, 1, 60, 70)
+        .bezierTo(1, 2, 3, 4, 5, 6)
+        .close();
+      return { states, path: path.getPathData() };
+    });
     assert.deepEqual(
-      actual,
-      { api: fixture.api, svg: fixture.svg, boxes: fixture.boxes },
-      filename + ': original API/SVG/geometry',
+      overloads.states,
+      Array.from({ length: 3 }, () => [[], [undefined], null, [2, 3, 4]]).flat(),
     );
+    assert.equal(overloads.path, 'M10,20l5,6a10,20,0,0,1,30,40A5,5,0,0,1,60,70C1,2,3,4,5,6z');
     const frame = await page.evaluate(
       () =>
         new Promise((done) => {
@@ -122,6 +162,14 @@ try {
       return { clicks, once, value: target.value, status: timeline.status };
     });
     assert.deepEqual(events, { clicks: 2, once: 1, value: 10, status: 'finished' });
+    const rotation = await page.evaluate(async () => {
+      const shape = new window.kity.Rect(10, 10);
+      new window.kity.Paper(document.body).addShape(shape);
+      await new Promise((done) => shape.fxRotate(90, 25, 'linear', 0, done));
+      const point = shape.transform.matrix.transformPoint(1, 0);
+      return { x: point.x, y: point.y };
+    });
+    assert.ok(Math.abs(rotation.x) < 1e-8 && Math.abs(rotation.y - 1) < 1e-8);
     assert.deepEqual(errors, []);
     console.log('PASS original API, SVG, geometry and animation frames: ' + filename);
     await page.close();

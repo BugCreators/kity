@@ -1,30 +1,28 @@
 import kity from '../index.js';
 
-var BezierViewer = kity.createClass({
+const BezierViewer = kity.createClass({
   base: kity.Group,
-  constructor: function (bezier) {
+  constructor(bezier) {
     this.callBase();
     this.addShape(bezier);
     this.bezier = bezier.fill(new kity.Color('red').set('a', 0.2));
     this.update();
   },
-  update: function () {
-    var points = this.bezier.getBezierPoints();
+  update() {
+    const points = this.bezier.getBezierPoints();
     if (this.group) {
       this.group.remove();
     }
     this.addShape(
       (this.group = new kity.Group().pipe(function () {
-        for (var i = 0; i < points.length; i++) {
-          var p = points[i],
-            f,
-            b;
-          f = p.getForward();
-          b = p.getBackward();
-          p = p.getVertex();
+        for (let i = 0; i < points.length; i++) {
+          const point = points[i];
+          const f = point.getForward();
+          const b = point.getBackward();
+          const p = point.getVertex();
           this.addShape(
             new kity.Path().pipe(function () {
-              var d = this.getDrawer();
+              const d = this.getDrawer();
               d.moveTo(b.x, b.y);
               d.lineTo(p.x, p.y);
               d.lineTo(f.x, f.y);
@@ -41,10 +39,10 @@ var BezierViewer = kity.createClass({
   },
 });
 
-var paper = new kity.Paper(document.body);
+const paper = new kity.Paper(document.body);
 
 paper.setWidth(600).setHeight(400);
-var bezier = new kity.Bezier().addPoints([
+const bezier = new kity.Bezier().addPoints([
   new kity.BezierPoint(300, 150, false).setForward(350, 50).setBackward(250, 50),
   new kity.BezierPoint(450, 150).setForward(470, 200),
   new kity.BezierPoint(300, 350, false).setForward(200, 300).setBackward(400, 300),

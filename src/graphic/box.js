@@ -9,7 +9,7 @@ import { createClass } from '../core/class.js';
  * @class kity.Box
  * @description 表示一个矩形区域
  */
-var Box = createClass('Box', {
+const Box = createClass('Box', {
   /**
    * @constructor
    * @for kity.Box
@@ -29,8 +29,8 @@ var Box = createClass('Box', {
    * var box2 = new kity.Box({x: 10, y: 20, width: 50, height: 50});
    * ```
    */
-  constructor: function (x, y, width, height) {
-    var box = arguments[0];
+  constructor(x, y, width, height) {
+    const box = arguments[0];
     if (box && typeof box === 'object') {
       x = box.x;
       y = box.y;
@@ -147,7 +147,7 @@ var Box = createClass('Box', {
    * var box = new kity.Box(10, 10, 30, 50);
    * console.log(box.getRangeX()); // [10, 40]
    */
-  getRangeX: function () {
+  getRangeX() {
     return [this.left, this.right];
   },
 
@@ -163,7 +163,7 @@ var Box = createClass('Box', {
    * var box = new kity.Box(10, 10, 30, 50);
    * console.log(box.getRangeY()); // [10, 60]
    */
-  getRangeY: function () {
+  getRangeY() {
     return [this.top, this.bottom];
   },
 
@@ -184,11 +184,11 @@ var Box = createClass('Box', {
    * console.log(box3.valueOf()); // [10, 10, 70, 70]
    * ```
    */
-  merge: function (another) {
+  merge(another) {
     if (this.isEmpty()) {
       return new Box(another.x, another.y, another.width, another.height);
     }
-    var left = Math.min(this.left, another.left),
+    const left = Math.min(this.left, another.left),
       right = Math.max(this.right, another.right),
       top = Math.min(this.top, another.top),
       bottom = Math.max(this.bottom, another.bottom);
@@ -212,12 +212,12 @@ var Box = createClass('Box', {
    * console.log(box3.valueOf()); // [30, 30, 20, 20]
    * ```
    */
-  intersect: function (another) {
+  intersect(another) {
     if (!(another instanceof Box)) {
       another = new Box(another);
     }
 
-    var left = Math.max(this.left, another.left),
+    const left = Math.max(this.left, another.left),
       right = Math.min(this.right, another.right),
       top = Math.max(this.top, another.top),
       bottom = Math.min(this.bottom, another.bottom);
@@ -259,7 +259,7 @@ var Box = createClass('Box', {
    * var box3 = box.expand(1, 2, 3, 4); // [9, 8, 24, 26]
    * ```
    */
-  expand: function (top, right, bottom, left) {
+  expand(top, right, bottom, left) {
     if (arguments.length < 1) {
       return new Box(this);
     }
@@ -272,7 +272,7 @@ var Box = createClass('Box', {
     if (arguments.length < 4) {
       left = right;
     }
-    var x = this.left - left,
+    const x = this.left - left,
       y = this.top - top,
       width = this.width + right + left,
       height = this.height + top + bottom;
@@ -293,7 +293,7 @@ var Box = createClass('Box', {
    * console.log(box.valueOf()); // [0, 0, 200, 50]
    * ```
    */
-  valueOf: function () {
+  valueOf() {
     return [this.x, this.y, this.width, this.height];
   },
 
@@ -310,7 +310,7 @@ var Box = createClass('Box', {
    * var box = new kity.Box(0, 0, 200, 50);
    * console.log(box.toString()); // "0 0 200 50"
    */
-  toString: function () {
+  toString() {
     return this.valueOf().join(' ');
   },
 
@@ -327,7 +327,7 @@ var Box = createClass('Box', {
    * console.log(box.isEmpty()); // true
    * ```
    */
-  isEmpty: function () {
+  isEmpty() {
     return !this.width || !this.height;
   },
 });

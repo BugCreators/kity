@@ -6,15 +6,15 @@ import PointContainer from './pointcontainer.js';
  * 曲线
  * */
 
-var CurveUtil = {
+const CurveUtil = {
   /*
    * 获取由两个以上的点组成的曲线的平移线
    * @param points 曲线上的点的集合， 集合中的点的数量必须大于2
    * @return 平移线数组
    */
-  getCurvePanLines: function (points, smoothFactor) {
+  getCurvePanLines(points, smoothFactor) {
     //计算原始点的中点坐标
-    var centerPoints = CurveUtil.getCenterPoints(points),
+    const centerPoints = CurveUtil.getCenterPoints(points),
       //注意：计算中点连线的中点坐标， 得出平移线
       panLines = CurveUtil.getPanLine(points.length, centerPoints);
 
@@ -26,11 +26,11 @@ var CurveUtil = {
    * 计算给定点集合的连线的中点
    * @param points
    */
-  getCenterPoints: function (points) {
-    var centerPoints = {},
-      key = null;
+  getCenterPoints(points) {
+    const centerPoints = {};
+    let key = null;
 
-    for (var i = 0, j = 0, len = points.length; i < len; i++) {
+    for (let i = 0, j = 0, len = points.length; i < len; i++) {
       //j是下一个点的索引
       j = i === len - 1 ? 0 : i + 1;
 
@@ -51,14 +51,14 @@ var CurveUtil = {
    * @param length 集合中点的个数
    * @param points 点集合， 该集合应该是getCenterPoints()接口返回的数据
    */
-  getPanLine: function (length, points) {
-    var result = {},
-      //顶点索引
-      pointIndex = null;
+  getPanLine(length, points) {
+    const result = {};
+    //顶点索引
+    let pointIndex = null;
 
-    for (var i = 0, j; i < length; i++) {
-      var point1 = null,
-        point2 = null;
+    for (let i = 0, j; i < length; i++) {
+      let point1 = null;
+      let point2 = null;
 
       //计算当前点
 
@@ -105,12 +105,12 @@ var CurveUtil = {
    * @param points 顶点集合
    * @param panLines 平移线集合
    */
-  getMovedPanLines: function (points, panLines, smoothFactor) {
-    var result = {};
+  getMovedPanLines(points, panLines, smoothFactor) {
+    const result = {};
 
-    Utils.each(points, function (point, index) {
+    Utils.each(points, (point, index) => {
       //当前平移线
-      var currentPanLine = panLines[index],
+      const currentPanLine = panLines[index],
         //平移线中点
         center = currentPanLine.center,
         //移动距离
@@ -119,7 +119,7 @@ var CurveUtil = {
           y: center.y - point.y,
         };
 
-      var currentResult = (result[index] = {
+      const currentResult = (result[index] = {
         points: [],
         center: {
           x: point.x,
@@ -128,14 +128,14 @@ var CurveUtil = {
       });
 
       //计算控制点到顶点的距离， 并且应用平滑系数到距离上
-      Utils.each(currentPanLine.points, function (controlPoint, _index) {
-        var moved = {
+      Utils.each(currentPanLine.points, (controlPoint, _index) => {
+        const moved = {
           x: controlPoint.x - distance.x,
           y: controlPoint.y - distance.y,
         };
-        var vertex = currentResult.center;
-        var dx = moved.x - vertex.x;
-        var dy = moved.y - vertex.y;
+        const vertex = currentResult.center;
+        const dx = moved.x - vertex.x;
+        const dy = moved.y - vertex.y;
         moved.x = vertex.x + smoothFactor * dx;
         moved.y = vertex.y + smoothFactor * dy;
         currentResult.points.push(moved);
@@ -151,7 +151,7 @@ export default createClass('Curve', {
 
   mixins: [PointContainer],
 
-  constructor: function (points, isColse) {
+  constructor(points, isColse) {
     this.callBase();
 
     this.setPoints(points || []);
@@ -164,29 +164,29 @@ export default createClass('Curve', {
   },
 
   //当点集合发生变化时采取的动作
-  onContainerChanged: function () {
+  onContainerChanged() {
     if (this.changeable) {
       this.update();
     }
   },
 
-  setSmoothFactor: function (factor) {
+  setSmoothFactor(factor) {
     this.smoothFactor = factor < 0 ? 0 : factor;
     this.update();
     return this;
   },
 
-  getSmoothFactor: function () {
+  getSmoothFactor() {
     return this.smoothFactor;
   },
 
-  update: function () {
-    var points = this.getPoints(),
-      withControlPoints = null,
-      drawer = this.getDrawer(),
-      curPoint = null,
-      curControlPoint = null,
-      prevControlPoint = null;
+  update() {
+    const points = this.getPoints();
+    let withControlPoints = null;
+    const drawer = this.getDrawer();
+    let curPoint = null;
+    let curControlPoint = null;
+    let prevControlPoint = null;
 
     drawer.clear();
 
@@ -209,7 +209,7 @@ export default createClass('Curve', {
     //获取已转换过后的带控制点的所有点
     withControlPoints = CurveUtil.getCurvePanLines(points, this.getSmoothFactor());
 
-    for (var i = 1, len = points.length; i < len; i++) {
+    for (let i = 1, len = points.length; i < len; i++) {
       //当前顶点
       curPoint = withControlPoints[i].center;
 
@@ -257,17 +257,17 @@ export default createClass('Curve', {
     return this;
   },
 
-  close: function () {
+  close() {
     this.closeState = true;
     return this.update();
   },
 
-  open: function () {
+  open() {
     this.closeState = false;
     return this.update();
   },
 
-  isClose: function () {
+  isClose() {
     return !!this.closeState;
   },
 });

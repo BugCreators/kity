@@ -4,7 +4,7 @@ import Path from './path.js';
 export default createClass('Line', {
   base: Path,
 
-  constructor: function (x1, y1, x2, y2) {
+  constructor(x1, y1, x2, y2) {
     this.callBase();
 
     this.point1 = {
@@ -20,36 +20,36 @@ export default createClass('Line', {
     this.update();
   },
 
-  setPoint1: function (x, y) {
+  setPoint1(x, y) {
     this.point1.x = x;
     this.point1.y = y;
 
     return this.update();
   },
 
-  setPoint2: function (x, y) {
+  setPoint2(x, y) {
     this.point2.x = x;
     this.point2.y = y;
 
     return this.update();
   },
 
-  getPoint1: function () {
+  getPoint1() {
     return {
       x: this.point1.x,
       y: this.point1.y,
     };
   },
 
-  getPoint2: function () {
+  getPoint2() {
     return {
       x: this.point2.x,
       y: this.point2.y,
     };
   },
 
-  update: function () {
-    var drawer = this.getDrawer();
+  update() {
+    const drawer = this.getDrawer();
 
     drawer.clear();
     drawer.moveTo(this.point1.x, this.point1.y);

@@ -1,7 +1,7 @@
 import kity from '../index.js';
 
 window.onload = function () {
-  var rect = new kity.Rect(100, 100, 200, 50),
+  const rect = new kity.Rect(100, 100, 200, 50),
     use1 = new kity.Use(rect),
     use2 = new kity.Use(rect),
     paper = new kity.Paper(document.body);

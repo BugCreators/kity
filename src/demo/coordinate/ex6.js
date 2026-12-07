@@ -1,8 +1,8 @@
 import kity from '../../index.js';
 import Coordinate from './coordinate.js';
 
-var paper = new kity.Paper(document.body).pipe(function () {
-  var width = 800,
+let paper = new kity.Paper(document.body).pipe(function () {
+  const width = 800,
     height = 500;
 
   this.setWidth(width).setHeight(height);
@@ -15,13 +15,13 @@ paper.addShape(
   })),
 );
 
-var group = new Coordinate('green', [-3, 30], [-3, 30]).pipe(function () {
+const group = new Coordinate('green', [-3, 30], [-3, 30]).pipe(function () {
   this.addShape(
     (this.text = new kity.Text('Group').fill('green').setVerticalAlign('bottom').setX(5).setY(-5)),
   );
 });
 
-var rect = new Coordinate('red', [-2, 10], [-2, 10]).pipe(function () {
+const rect = new Coordinate('red', [-2, 10], [-2, 10]).pipe(function () {
   this.addShape(
     (this.text = new kity.Text('Rect').fill('red').setVerticalAlign('bottom').setX(5).setY(-5)),
   );

@@ -1,11 +1,11 @@
 import kity from '../index.js';
 
 window.onload = function () {
-  var paper = new kity.Paper(document.body);
+  const paper = new kity.Paper(document.body);
 
   paper.setWidth(400).setHeight(300);
 
-  var path = new kity.Path();
+  const path = new kity.Path();
   path.getDrawer().pipe(function () {
     this.moveTo(10, 10);
     this.lineTo(100, 10);

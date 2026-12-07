@@ -13,7 +13,7 @@ import { createClass } from '../core/class.js';
  * @description 表示一个贝塞尔点
  *              一个贝塞尔点由顶点坐标（曲线经过的点）、前方控制点、后方控制点表示
  */
-var BezierPoint = createClass('BezierPoint', {
+const BezierPoint = createClass('BezierPoint', {
   /**
    * @constructor
    * @for kity.BezierPoint
@@ -24,7 +24,7 @@ var BezierPoint = createClass('BezierPoint', {
    * @param  {Number}  y        顶点的 y 坐标
    * @param  {Boolean} isSmooth 指示当前贝塞尔点是否光滑，光滑会约束顶点和两个控制点共线
    */
-  constructor: function (x, y, isSmooth) {
+  constructor(x, y, isSmooth) {
     //顶点
     this.vertex = new ShapePoint(x, y);
 
@@ -45,9 +45,9 @@ var BezierPoint = createClass('BezierPoint', {
    *
    * @grammar clone() => {kity.BezierPoint}
    */
-  clone: function () {
-    var newPoint = new BezierPoint(),
-      tmp = null;
+  clone() {
+    const newPoint = new BezierPoint();
+    let tmp = null;
 
     tmp = this.getVertex();
     newPoint.setVertex(tmp.x, tmp.y);
@@ -74,7 +74,7 @@ var BezierPoint = createClass('BezierPoint', {
    * @param {Number} x 顶点的 x 坐标
    * @param {Number} y 顶点的 y 坐标
    */
-  setVertex: function (x, y) {
+  setVertex(x, y) {
     this.vertex.setPoint(x, y);
 
     this.update();
@@ -93,8 +93,8 @@ var BezierPoint = createClass('BezierPoint', {
    * @param  {Number} y 顶点的目标 y 坐标
    *
    */
-  moveTo: function (x, y) {
-    var oldForward = this.forward.getPoint(),
+  moveTo(x, y) {
+    const oldForward = this.forward.getPoint(),
       oldBackward = this.backward.getPoint(),
       oldVertex = this.vertex.getPoint(),
       //移动距离
@@ -121,7 +121,7 @@ var BezierPoint = createClass('BezierPoint', {
    * @param {Number} x 前方控制点的 x 坐标
    * @param {Number} y 前方控制点的 y 坐标
    */
-  setForward: function (x, y) {
+  setForward(x, y) {
     this.forward.setPoint(x, y);
 
     //更新后置点
@@ -143,7 +143,7 @@ var BezierPoint = createClass('BezierPoint', {
    * @param {Number} x 后方控制点的 x 坐标
    * @param {Number} y 后方控制点的 y 坐标
    */
-  setBackward: function (x, y) {
+  setBackward(x, y) {
     this.backward.setPoint(x, y);
 
     //更新前置点
@@ -165,7 +165,7 @@ var BezierPoint = createClass('BezierPoint', {
    *
    * @param {boolean} value 如果设置为 true，且贝塞尔点光滑，两个控制点离顶点的距离相等
    */
-  setSymReflaction: function (value) {
+  setSymReflaction(value) {
     this.symReflaction = value;
     if (this.smooth) this.setSmooth(true);
     return this;
@@ -178,7 +178,7 @@ var BezierPoint = createClass('BezierPoint', {
    *
    * @grammar isSymReflaction() => {boolean}
    */
-  isSymReflaction: function () {
+  isSymReflaction() {
     return this.symReflaction;
   },
 
@@ -187,10 +187,10 @@ var BezierPoint = createClass('BezierPoint', {
    *
    * 根据前方控制点或后方控制点更新另一方
    */
-  updateAnother: function (p, q) {
-    var v = this.getVertex(),
-      pv = Vector.fromPoints(p.getPoint(), v),
-      vq = Vector.fromPoints(v, q.getPoint());
+  updateAnother(p, q) {
+    const v = this.getVertex();
+    const pv = Vector.fromPoints(p.getPoint(), v);
+    let vq = Vector.fromPoints(v, q.getPoint());
     vq = pv.normalize(this.isSymReflaction() ? pv.length() : vq.length());
     q.setPoint(v.x + vq.x, v.y + vq.y);
     return this;
@@ -203,8 +203,8 @@ var BezierPoint = createClass('BezierPoint', {
    *
    * @param {Boolean} isSmooth 设置为 true 让贝塞尔点光滑
    */
-  setSmooth: function (isSmooth) {
-    var lc;
+  setSmooth(isSmooth) {
+    let lc;
 
     this.smooth = !!isSmooth;
 
@@ -222,7 +222,7 @@ var BezierPoint = createClass('BezierPoint', {
    *
    * @grammar isSmooth() => {boolean}
    */
-  isSmooth: function () {
+  isSmooth() {
     return this.smooth;
   },
 
@@ -233,7 +233,7 @@ var BezierPoint = createClass('BezierPoint', {
    *
    * @grammar getVertex() => {kity.ShapePoint}
    */
-  getVertex: function () {
+  getVertex() {
     return this.vertex.getPoint();
   },
 
@@ -244,7 +244,7 @@ var BezierPoint = createClass('BezierPoint', {
    *
    * @grammar getForward() => {kity.ShapePoint}
    */
-  getForward: function () {
+  getForward() {
     return this.forward.getPoint();
   },
 
@@ -255,7 +255,7 @@ var BezierPoint = createClass('BezierPoint', {
    *
    * @grammar getBackward() => {kity.ShapePoint}
    */
-  getBackward: function () {
+  getBackward() {
     return this.backward.getPoint();
   },
 
@@ -264,7 +264,7 @@ var BezierPoint = createClass('BezierPoint', {
    *
    * 联动更新相关的贝塞尔曲线
    */
-  update: function () {
+  update() {
     if (!this.container) {
       return this;
     }

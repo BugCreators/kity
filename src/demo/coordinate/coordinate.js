@@ -1,29 +1,27 @@
 import kity from '../../index.js';
 /* global kity: true */
-var Coordinate = kity.createClass('Coordinate', {
+const Coordinate = kity.createClass('Coordinate', {
   base: kity.Group,
 
-  constructor: function (baseColor, gridX, gridY, gridSize) {
+  constructor(baseColor, gridX, gridY, gridSize) {
     this.callBase();
     baseColor = kity.Color.parse(baseColor || 'black');
     gridX = gridX || [-10, 10];
     gridY = gridY || [-10, 10];
     gridSize = gridSize || 10;
 
-    var x0 = gridX[0] * gridSize;
-    var x1 = gridX[1] * gridSize;
-    var y0 = gridY[0] * gridSize;
-    var y1 = gridY[1] * gridSize;
+    const x0 = gridX[0] * gridSize;
+    const x1 = gridX[1] * gridSize;
+    const y0 = gridY[0] * gridSize;
+    const y1 = gridY[1] * gridSize;
 
-    var alisX, alisY, grid, marker;
-
-    marker = new kity.Marker().pipe(function () {
+    const marker = new kity.Marker().pipe(function () {
       this.setWidth(6).setHeight(6);
       this.setRef(3, 0);
       this.setViewBox(0, -5, 10, 10);
       this.addShape(
         new kity.Path().pipe(function () {
-          var d = this.getDrawer();
+          const d = this.getDrawer();
           d.moveTo(0, -5);
           d.lineTo(10, 0);
           d.lineTo(0, 5);
@@ -34,8 +32,8 @@ var Coordinate = kity.createClass('Coordinate', {
       );
     });
 
-    alisX = new kity.Path().pipe(function () {
-      var d = this.getDrawer();
+    const alisX = new kity.Path().pipe(function () {
+      const d = this.getDrawer();
       d.moveTo(x0, 0);
       d.lineTo(x1, 0);
       this.stroke(baseColor);
@@ -45,8 +43,8 @@ var Coordinate = kity.createClass('Coordinate', {
       });
     });
 
-    alisY = new kity.Path().pipe(function () {
-      var d = this.getDrawer();
+    const alisY = new kity.Path().pipe(function () {
+      const d = this.getDrawer();
       d.moveTo(0, y0);
       d.lineTo(0, y1);
       this.stroke(baseColor);
@@ -56,9 +54,11 @@ var Coordinate = kity.createClass('Coordinate', {
       });
     });
 
-    grid = new kity.Path().pipe(function () {
-      var ix, iy, d;
-      d = this.getDrawer();
+    const grid = new kity.Path().pipe(function () {
+      let ix;
+      let iy;
+
+      const d = this.getDrawer();
       for (ix = gridX[0]; ix <= gridX[1]; ix++) {
         d.moveTo(ix * gridSize, y0);
         d.lineTo(ix * gridSize, y1);
@@ -70,9 +70,9 @@ var Coordinate = kity.createClass('Coordinate', {
       this.stroke(baseColor);
       this.setOpacity(0.1);
 
-      this.on('mousemove', function (e) {
-        var offsetX = e.originEvent.offsetX;
-        var offsetY = e.originEvent.offsetY;
+      this.on('mousemove', (e) => {
+        const offsetX = e.originEvent.offsetX;
+        const offsetY = e.originEvent.offsetY;
 
         if (offsetY % 10 === 0) {
           refX.setPathData('M' + x0 + ',' + offsetY + 'L' + x1 + ',' + offsetY);
@@ -88,16 +88,16 @@ var Coordinate = kity.createClass('Coordinate', {
       });
     });
 
-    var refX = new kity.Path().pipe(function () {
-      var d = this.getDrawer();
+    const refX = new kity.Path().pipe(function () {
+      const d = this.getDrawer();
       d.moveTo(x0, -1);
       d.lineTo(x1, -1);
       this.stroke('green');
       this.setOpacity(0.2);
     });
 
-    var refY = new kity.Path().pipe(function () {
-      var d = this.getDrawer();
+    const refY = new kity.Path().pipe(function () {
+      const d = this.getDrawer();
       d.moveTo(-1, y0);
       d.lineTo(-1, y1);
       this.stroke('green');

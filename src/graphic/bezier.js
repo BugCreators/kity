@@ -35,7 +35,7 @@ export default createClass('Bezier', {
    * ]);
    * ```
    */
-  constructor: function (bezierPoints) {
+  constructor(bezierPoints) {
     this.callBase();
 
     bezierPoints = bezierPoints || [];
@@ -52,7 +52,7 @@ export default createClass('Bezier', {
    * @grammar getBezierPoints() => {kity.BezierPoints[]}
    *
    */
-  getBezierPoints: function () {
+  getBezierPoints() {
     return this.getPoints();
   },
 
@@ -65,20 +65,20 @@ export default createClass('Bezier', {
    *
    * @param {kity.BezierPoint[]} bezierPoints 贝塞尔点集合
    */
-  setBezierPoints: function (bezierPoints) {
+  setBezierPoints(bezierPoints) {
     return this.setPoints(bezierPoints);
   },
 
   //当点集合发生变化时采取的动作
-  onContainerChanged: function () {
+  onContainerChanged() {
     if (this.changeable) {
       this.update();
     }
   },
 
-  update: function () {
-    var drawer = null,
-      bezierPoints = this.getBezierPoints();
+  update() {
+    let drawer = null;
+    const bezierPoints = this.getBezierPoints();
 
     //单独的一个点不画任何图形
     if (bezierPoints.length < 2) {
@@ -89,13 +89,13 @@ export default createClass('Bezier', {
 
     drawer.clear();
 
-    var vertex = bezierPoints[0].getVertex(),
-      forward = null,
-      backward = null;
+    let vertex = bezierPoints[0].getVertex();
+    let forward = null;
+    let backward = null;
 
     drawer.moveTo(vertex.x, vertex.y);
 
-    for (var i = 1, len = bezierPoints.length; i < len; i++) {
+    for (let i = 1, len = bezierPoints.length; i < len; i++) {
       vertex = bezierPoints[i].getVertex();
       backward = bezierPoints[i].getBackward();
       forward = bezierPoints[i - 1].getForward();

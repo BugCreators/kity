@@ -5,10 +5,10 @@ import { createClass } from '../../core/class.js';
  * 高斯模糊效果封装
  */
 
-var CompositeEffect = createClass('CompositeEffect', {
+const CompositeEffect = createClass('CompositeEffect', {
   base: Effect,
 
-  constructor: function (operator, input, input2) {
+  constructor(operator, input, input2) {
     this.callBase(Effect.NAME_COMPOSITE);
 
     this.set('operator', Utils.getValue(operator, CompositeEffect.OPERATOR_OVER));

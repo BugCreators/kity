@@ -33,7 +33,7 @@ npm run preview
 | `test/`、`scripts/`           | 单元测试、浏览器和编辑器回归                     |
 | `legacy/`                     | 旧综合 demo、SeaJS / jQuery 和测试工具的历史资料 |
 
-项目源码已迁移为 ESM，移除 Grunt、Bower 和 SeaJS 开发入口。历史资料保留在 `legacy/`，不参与当前构建或代码检查。
+项目源码采用 ESM、`const` / `let`、对象与方法简写、箭头回调、解构和剩余参数 / 展开语法。依赖动态 `this` 的类方法、事件回调及构造协议保留原有调用语义；参数重载仍区分省略、`undefined` 与 `null`。移除 Grunt、Bower 和 SeaJS 开发入口。历史资料保留在 `legacy/`，不参与当前构建或代码检查。
 
 ## ES Modules 接入
 
@@ -94,13 +94,14 @@ const Highlight = createClass('Highlight', {
 
 ## 验证
 
-- `npm run lint`：与相邻仓库相同的 JavaScript 正确性检查和 CSS 标准规则。
+- `npm run lint`：JavaScript 正确性检查和 CSS 标准规则，额外要求 `no-var`、`prefer-const`、`object-shorthand`、`prefer-arrow-callback`，保持现代语法风格。
 - `npm run format:check`：2 空格、LF、JavaScript 单引号。
-- `npm test`：17 项测试，覆盖继承、混入、异常上下文恢复、编辑器扩展、事件、矩阵、颜色、边界与路径。
-- `npm run test:browser`：构建后验证首页、49 个示例及子目录部署，并核对 5 种库输出的 68 个公共字段、SVG、边界框和动画帧取消。
-- `npm run test:editor`：与同级编辑器现用 Kity 对照，验证 13 组公式的 SVG、排版与源码，以及键盘输入；覆盖全部 5 种产物。可通过 `EDITOR_ROOT` 指定编辑器目录。
+- `npm test`：20 项测试，覆盖继承、混入、异常上下文恢复、编辑器扩展、事件、矩阵重载、对象合并、颜色、边界与路径。
+- `npm run test:compat`：构建后检查 `dist/` 全部 JavaScript，验证按 `chrome86` 转换时无需继续降低语法，并扫描 `Object.hasOwn`、`Array.at` 等较新运行时 API。该检查自动在 `npm run build` 末尾执行；它是静态防护，不能替代目标浏览器实测。
+- `npm run test:browser`：构建后验证首页、49 个示例及子目录部署，并核对 5 种库输出的 68 个公共字段、SVG、边界框、变换参数重载、路径绘制、事件和旋转动画。相对椭圆弧 `arcBy` 使用数组接收参数，修复旧 `arguments` 对象被写入路径字符串的问题。
+- `npm run test:editor`：与同级编辑器现用 Kity 对照，核对公共 API、类方法和静态成员，验证 19 组公式的 SVG、排版与源码，以及光标、鼠标选区、输入删除、撤销重做、缩放、矩阵增行增列和 PNG 导出；覆盖全部 5 种产物。可通过 `EDITOR_ROOT` 指定编辑器目录。对比依据与差异见 [编辑器兼容性记录](./docs/editor-compatibility.md)。
 
-`npm run test:integration` 验证同级现代化 Render 的 20 个示例和 Parser 的 3 个页面能使用本次构建的 Kity。默认读取相邻仓库，也可通过 `RENDER_ROOT` 和 `PARSER_ROOT` 指定路径。
+`npm run test:integration` 验证同级现代化 Render 的 20 个示例和 Parser 的 3 个页面能使用本次构建的 Kity。编辑器与联调测试将相邻项目构建到本仓库 `.build_tmp/` 后静态加载，以免开发服务器的新浏览器要求干扰生产兼容性检查。默认读取相邻仓库，也可通过 `RENDER_ROOT` 和 `PARSER_ROOT` 指定路径。
 
 浏览器测试使用 Playwright，首次运行安装 Chromium：
 
@@ -112,9 +113,13 @@ npm run test:editor
 npm run test:integration
 ```
 
-也可通过 `BROWSER_EXECUTABLE` 指定本地 Chromium / Edge 可执行文件。SVG 基准来自重构前提交 `592279c` 的 `dist/kity.js`，位于 `test/fixtures/legacy-svg.json`，并记录 SHA256。字体度量依赖平台；当前基准在 Windows Chromium 内核浏览器中采集。
+也可通过 `BROWSER_EXECUTABLE` 指定本地 Chromium / Edge 可执行文件。SVG 基准来自重构前提交 `592279c` 的 `dist/kity.js`，位于 `test/fixtures/legacy-svg.json`，并记录 SHA256。浏览器测试从 Git 读取该固定版本并核对哈希，在相同浏览器中运行旧版与新产物，逐项比较完整 SVG 和边界框，避免不同内核的字体度量差异造成误报；测试需要本地保留该提交。
 
-生产构建面向 Chromium 86 及以上的现代浏览器，兼容策略与 Parser 一致，不支持 IE 兼容模式。
+生产构建的 JavaScript 与 CSS 均指定 `chrome86`，包括 ESM、未压缩和压缩的全部库产物及示例页面，面向 360 浏览器的 Chromium 86 极速模式及更新内核。该范围不包含 IE 兼容模式。Vite 开发服务器与构建脚本使用当前工具链所需的浏览器 / Node.js 版本，生产产物的兼容目标独立于开发环境。
+
+构建只转换语法，不自动补齐运行时 API；源码使用目标内核已有能力，新增 API 需要先核对兼容性。目标内核验证时，将 `BROWSER_EXECUTABLE` 指向实际 Chromium 86 可执行文件后运行三组浏览器回归；修改 User-Agent 不会改变内核版本。
+
+2026-12-07 已在 Windows 上使用真实 `Chromium 86.0.4238.0`（Playwright 官方历史构建 `799411`）通过三组回归：49 个示例、全部 5 种产物、编辑器 19 组公式及交互，以及 Render / Parser 联调；本地 Edge `158.0.4370.61` 也已通过。另通过 20 项单元测试和全部 53 个 JavaScript 产物的静态检查。此处验证的是 Chromium 内核，未单独验证 360 浏览器外壳。
 
 ## 版权与许可
 

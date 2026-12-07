@@ -4,32 +4,32 @@ function itemRemove() {
   return this;
 }
 export default createClass('Container', {
-  getItems: function () {
+  getItems() {
     return this.items || (this.items = []);
   },
-  getItem: function (index) {
+  getItem(index) {
     return this.getItems()[index];
   },
-  getFirstItem: function () {
+  getFirstItem() {
     return this.getItem(0);
   },
-  getLastItem: function () {
+  getLastItem() {
     return this.getItem(this.getItems().length - 1);
   },
-  indexOf: function (item) {
+  indexOf(item) {
     return this.getItems().indexOf(item);
   },
-  eachItem: function (fn) {
-    var items = this.getItems(),
-      length = items.length,
-      i;
+  eachItem(fn) {
+    const items = this.getItems();
+    const length = items.length;
+    let i;
     for (i = 0; i < length; i++) {
       fn.call(this, i, items[i]);
     }
     return this;
   },
-  addItem: function (item, pos, noEvent) {
-    var items = this.getItems(),
+  addItem(item, pos, noEvent) {
+    const items = this.getItems(),
       length = items.length;
 
     if (~items.indexOf(item)) {
@@ -49,28 +49,28 @@ export default createClass('Container', {
     }
     return this;
   },
-  addItems: function (items) {
-    for (var i = 0, l = items.length; i < l; i++) {
+  addItems(items) {
+    for (let i = 0, l = items.length; i < l; i++) {
       this.addItem(items[i], -1, true);
     }
     this.onContainerChanged('add', items);
     return this;
   },
-  setItems: function (items) {
+  setItems(items) {
     return this.clear().addItems(items);
   },
-  appendItem: function (item) {
+  appendItem(item) {
     return this.addItem(item);
   },
-  prependItem: function (item) {
+  prependItem(item) {
     return this.addItem(item, 0);
   },
-  removeItem: function (pos, noEvent) {
+  removeItem(pos, noEvent) {
     if (typeof pos !== 'number') {
       return this.removeItem(this.indexOf(pos));
     }
 
-    var items = this.getItems(),
+    const items = this.getItems(),
       item = items[pos];
 
     if (item === undefined) {
@@ -92,9 +92,9 @@ export default createClass('Container', {
 
     return this;
   },
-  clear: function () {
-    var removed = [];
-    var item;
+  clear() {
+    const removed = [];
+    let item;
     while ((item = this.getFirstItem())) {
       removed.push(item);
       this.removeItem(0, true);
@@ -102,9 +102,9 @@ export default createClass('Container', {
     this.onContainerChanged('remove', removed);
     return this;
   },
-  onContainerChanged: function (_type, _items) {},
+  onContainerChanged(_type, _items) {},
 
-  handleAdd: function (_item, _index) {},
+  handleAdd(_item, _index) {},
 
-  handleRemove: function (_item, _index) {},
+  handleRemove(_item, _index) {},
 });
