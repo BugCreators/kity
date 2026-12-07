@@ -1,70 +1,71 @@
-define(function(require, exports, module) {
-    var Point = require('./point');
+import Point from './point.js';
+import { createClass, extendClass } from '../core/class.js';
+import Resource from './resource.js';
+import ShapeContainer from './shapecontainer.js';
+import ViewBox from './viewbox.js';
+import Path from './path.js';
 
-    var Marker = require('../core/class').createClass('Marker', {
-        base: require('./resource'),
-        mixins: [require('./shapecontainer'), require('./viewbox')],
+var Marker = createClass('Marker', {
+  base: Resource,
+  mixins: [ShapeContainer, ViewBox],
 
-        constructor: function() {
-            this.callBase('marker');
-            this.setOrient('auto');
-        },
+  constructor: function () {
+    this.callBase('marker');
+    this.setOrient('auto');
+  },
 
-        setRef: function(x, y) {
-            if (arguments.length === 1) {
-                y = x.y;
-                x = x.x;
-            }
-            this.node.setAttribute('refX', x);
-            this.node.setAttribute('refY', y);
-            return this;
-        },
+  setRef: function (x, y) {
+    if (arguments.length === 1) {
+      y = x.y;
+      x = x.x;
+    }
+    this.node.setAttribute('refX', x);
+    this.node.setAttribute('refY', y);
+    return this;
+  },
 
-        getRef: function() {
-            return new Point(+this.node.getAttribute('refX'), +this.node.getAttribute('refY'));
-        },
+  getRef: function () {
+    return new Point(+this.node.getAttribute('refX'), +this.node.getAttribute('refY'));
+  },
 
-        setWidth: function(width) {
-            this.node.setAttribute('markerWidth', this.width = width);
-            return this;
-        },
+  setWidth: function (width) {
+    this.node.setAttribute('markerWidth', (this.width = width));
+    return this;
+  },
 
-        setOrient: function(orient) {
-            this.node.setAttribute('orient', this.orient = orient);
-            return this;
-        },
+  setOrient: function (orient) {
+    this.node.setAttribute('orient', (this.orient = orient));
+    return this;
+  },
 
-        getOrient: function() {
-            return this.orient;
-        },
+  getOrient: function () {
+    return this.orient;
+  },
 
-        getWidth: function() {
-            return +this.width;
-        },
+  getWidth: function () {
+    return +this.width;
+  },
 
-        setHeight: function(height) {
-            this.node.setAttribute('markerHeight', this.height = height);
-            return this;
-        },
+  setHeight: function (height) {
+    this.node.setAttribute('markerHeight', (this.height = height));
+    return this;
+  },
 
-        getHeight: function() {
-            return +this.height;
-        }
-    });
-
-    var Path = require('./path');
-
-    require('../core/class').extendClass(Path, {
-        setMarker: function(marker, pos) {
-            pos = pos || 'end';
-            if (!marker) {
-                this.node.removeAttribute('marker-' + pos);
-            } else {
-                this.node.setAttribute('marker-' + pos, marker.toString());
-            }
-            return this;
-        }
-    });
-
-    return Marker;
+  getHeight: function () {
+    return +this.height;
+  },
 });
+
+extendClass(Path, {
+  setMarker: function (marker, pos) {
+    pos = pos || 'end';
+    if (!marker) {
+      this.node.removeAttribute('marker-' + pos);
+    } else {
+      this.node.setAttribute('marker-' + pos, marker.toString());
+    }
+    return this;
+  },
+});
+
+export default Marker;

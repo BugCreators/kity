@@ -1,14 +1,10 @@
-define(function(require, exports, module) {
+import { createClass } from '../core/class.js';
+import Poly from './poly.js';
 
-    return require('../core/class').createClass('Polygon', {
+export default createClass('Polygon', {
+  base: Poly,
 
-        base: require('./poly'),
-
-        constructor: function(points) {
-
-            this.callBase(points, true);
-
-        }
-
-    });
+  constructor: function (points) {
+    this.callBase(points, true);
+  },
 });

@@ -1,53 +1,42 @@
+import { createClass } from '../core/class.js';
+import Point from './point.js';
 /*
  * 图形上的点抽象
  */
 
-define(function(require, exports, module) {
+export default createClass('ShapePoint', {
+  base: Point,
 
-    return require('../core/class').createClass('ShapePoint', {
+  constructor: function (px, py) {
+    this.callBase(px, py);
+  },
 
-        base: require('./point'),
+  setX: function (x) {
+    return this.setPoint(x, this.y);
+  },
 
-        constructor: function(px, py) {
+  setY: function (y) {
+    return this.setPoint(this.x, y);
+  },
 
-            this.callBase(px, py);
+  setPoint: function (x, y) {
+    this.x = x;
+    this.y = y;
 
-        },
+    this.update();
 
-        setX: function(x) {
+    return this;
+  },
 
-            return this.setPoint(x, this.y);
+  getPoint: function () {
+    return this;
+  },
 
-        },
+  update: function () {
+    if (this.container && this.container.update) {
+      this.container.update();
+    }
 
-        setY: function(y) {
-
-            return this.setPoint(this.x, y);
-        },
-
-        setPoint: function(x, y) {
-
-            this.x = x;
-            this.y = y;
-
-            this.update();
-
-            return this;
-        },
-
-        getPoint: function() {
-            return this;
-        },
-
-        update: function() {
-
-            if (this.container && this.container.update) {
-                this.container.update();
-            }
-
-            return this;
-        }
-
-    });
-
+    return this;
+  },
 });

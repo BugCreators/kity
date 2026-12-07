@@ -1,41 +1,38 @@
-define(function(require, exports, module) {
+import Gradient from './gradient.js';
+import { createClass } from '../core/class.js';
 
-    var svg = require('./svg');
-    var Gradient = require('./gradient');
+export default createClass('LinearGradientBrush', {
+  base: Gradient,
 
-    return require('../core/class').createClass('LinearGradientBrush', {
-        base: Gradient,
+  constructor: function (paper) {
+    this.callBase('linearGradient', paper);
+    this.setStartPosition(0, 0);
+    this.setEndPosition(1, 0);
+  },
 
-        constructor: function(paper) {
-            this.callBase('linearGradient', paper);
-            this.setStartPosition(0, 0);
-            this.setEndPosition(1, 0);
-        },
+  setStartPosition: function (px, py) {
+    this.node.setAttribute('x1', px);
+    this.node.setAttribute('y1', py);
+    return this;
+  },
 
-        setStartPosition: function(px, py) {
-            this.node.setAttribute('x1', px);
-            this.node.setAttribute('y1', py);
-            return this;
-        },
+  setEndPosition: function (px, py) {
+    this.node.setAttribute('x2', px);
+    this.node.setAttribute('y2', py);
+    return this;
+  },
 
-        setEndPosition: function(px, py) {
-            this.node.setAttribute('x2', px);
-            this.node.setAttribute('y2', py);
-            return this;
-        },
+  getStartPosition: function () {
+    return {
+      x: +this.node.getAttribute('x1'),
+      y: +this.node.getAttribute('y1'),
+    };
+  },
 
-        getStartPosition: function() {
-            return {
-                x: +this.node.getAttribute('x1'),
-                y: +this.node.getAttribute('y1')
-            };
-        },
-
-        getEndPosition: function() {
-            return {
-                x: +this.node.getAttribute('x2'),
-                y: +this.node.getAttribute('y2')
-            };
-        }
-    });
+  getEndPosition: function () {
+    return {
+      x: +this.node.getAttribute('x2'),
+      y: +this.node.getAttribute('y2'),
+    };
+  },
 });

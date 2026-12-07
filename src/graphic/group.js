@@ -1,15 +1,12 @@
-define(function(require, exports, module) {
-    var ShapeContainer = require('./shapecontainer');
-    return require('../core/class').createClass('Group', {
-        mixins: [ShapeContainer],
-        base: require('./shape'),
+import ShapeContainer from './shapecontainer.js';
+import { createClass } from '../core/class.js';
+import Shape from './shape.js';
 
-        constructor: function Group() {
+export default createClass('Group', {
+  mixins: [ShapeContainer],
+  base: Shape,
 
-            this.callBase('g');
-
-        }
-
-    });
-
+  constructor: function Group() {
+    this.callBase('g');
+  },
 });

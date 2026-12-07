@@ -1,104 +1,77 @@
-define(function(require, exports, module) {
+import { createClass } from '../core/class.js';
+import Shape from './shape.js';
 
-    return require('../core/class').createClass('Image', {
+export default createClass('Image', {
+  base: Shape,
 
-        base: require('./shape'),
+  constructor: function (url, width, height, x, y) {
+    this.callBase('image');
+    this.url = url;
+    this.width = width || 0;
+    this.height = height || 0;
+    this.x = x || 0;
+    this.y = y || 0;
 
-        constructor: function(url, width, height, x, y) {
+    this.update();
+  },
 
-            this.callBase('image');
-            this.url = url;
-            this.width = width || 0;
-            this.height = height || 0;
-            this.x = x || 0;
-            this.y = y || 0;
+  update: function () {
+    this.node.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', this.url);
+    this.node.setAttribute('x', this.x);
+    this.node.setAttribute('y', this.y);
+    this.node.setAttribute('width', this.width);
+    this.node.setAttribute('height', this.height);
 
-            this.update();
+    return this;
+  },
 
-        },
+  setUrl: function (url) {
+    this.url = url === '' ? null : url;
 
-        update: function() {
+    return this.update();
+  },
 
-            this.node.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', this.url);
-            this.node.setAttribute('x', this.x);
-            this.node.setAttribute('y', this.y);
-            this.node.setAttribute('width', this.width);
-            this.node.setAttribute('height', this.height);
+  getUrl: function () {
+    return this.url;
+  },
 
-            return this;
+  setWidth: function (width) {
+    this.width = width;
 
-        },
+    return this.update();
+  },
 
-        setUrl: function(url) {
+  getWidth: function () {
+    return this.width;
+  },
 
-            this.url = url === '' ? null : url;
+  setHeight: function (height) {
+    this.height = height;
 
-            return this.update();
+    return this.update();
+  },
 
-        },
+  getHeight: function () {
+    return this.height;
+  },
 
-        getUrl: function() {
+  setX: function (x) {
+    this.x = x;
 
-            return this.url;
+    return this.update();
+  },
 
-        },
+  getX: function () {
+    return this.x;
+  },
 
-        setWidth: function(width) {
+  setY: function (y) {
+    this.y = y;
 
-            this.width = width;
+    return this.update();
+  },
 
-            return this.update();
-
-        },
-
-        getWidth: function() {
-
-            return this.width;
-
-        },
-
-        setHeight: function(height) {
-
-            this.height = height;
-
-            return this.update();
-
-        },
-
-        getHeight: function() {
-
-            return this.height;
-
-        },
-
-        setX: function(x) {
-
-            this.x = x;
-
-            return this.update();
-
-        },
-
-        getX: function() {
-
-            return this.x;
-
-        },
-
-        setY: function(y) {
-
-            this.y = y;
-
-            return this.update();
-
-        },
-
-        getY: function() {
-
-            return this.y;
-
-        }
-
-    });
-
+  getY: function () {
+    return this.y;
+  },
 });

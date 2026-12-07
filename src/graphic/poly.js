@@ -1,69 +1,56 @@
+import { createClass } from '../core/class.js';
+import Path from './path.js';
+import PointContainer from './pointcontainer.js';
 /*
  * 通过点来决定图形的公共父类
  */
 
-define(function(require, exports, module) {
+export default createClass('Poly', {
+  base: Path,
 
-    var Utils = require('../core/utils');
+  mixins: [PointContainer],
 
-    return require('../core/class').createClass('Poly', {
+  constructor: function (points, closeable) {
+    this.callBase();
 
-        base: require('./path'),
+    //是否可闭合
+    this.closeable = !!closeable;
 
-        mixins: [require('./pointcontainer')],
+    this.setPoints(points || []);
 
-        constructor: function(points, closeable) {
+    this.changeable = true;
+    this.update();
+  },
 
-            this.callBase();
+  //当点集合发生变化时采取的动作
+  onContainerChanged: function () {
+    if (this.changeable) {
+      this.update();
+    }
+  },
 
-            //是否可闭合
-            this.closeable = !!closeable;
+  update: function () {
+    var drawer = this.getDrawer(),
+      points = this.getPoints();
 
-            this.setPoints(points || []);
+    drawer.clear();
 
-            this.changeable = true;
-            this.update();
+    if (!points.length) {
+      return this;
+    }
 
-        },
+    drawer.moveTo(points[0]);
 
-        //当点集合发生变化时采取的动作
-        onContainerChanged: function() {
+    for (var i = 1, point, len = points.length; i < len; i++) {
+      point = points[i];
 
-            if (this.changeable) {
-                this.update();
-            }
+      drawer.lineTo(point);
+    }
 
-        },
+    if (this.closeable && points.length > 2) {
+      drawer.close();
+    }
 
-        update: function() {
-
-            var drawer = this.getDrawer(),
-                points = this.getPoints();
-
-            drawer.clear();
-
-            if (!points.length) {
-                return this;
-            }
-
-            drawer.moveTo(points[0]);
-
-            for (var i = 1, point, len = points.length; i < len; i++) {
-
-                point = points[i];
-
-                drawer.lineTo(point);
-
-            }
-
-            if (this.closeable && points.length > 2) {
-                drawer.close();
-            }
-
-            return this;
-
-        }
-
-    });
-
+    return this;
+  },
 });

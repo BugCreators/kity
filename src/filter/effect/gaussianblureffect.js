@@ -1,26 +1,18 @@
+import Effect from './effect.js';
+import Utils from '../../core/utils.js';
+import { createClass } from '../../core/class.js';
 /**
  * 高斯模糊效果封装
  */
 
-define(function(require, exports, module) {
+export default createClass('GaussianblurEffect', {
+  base: Effect,
 
-    var Effect = require('./effect'),
-        Utils = require('../../core/utils');
+  constructor: function (stdDeviation, input) {
+    this.callBase(Effect.NAME_GAUSSIAN_BLUR);
 
-    return require('../../core/class').createClass('GaussianblurEffect', {
+    this.set('stdDeviation', Utils.getValue(stdDeviation, 1));
 
-        base: Effect,
-
-        constructor: function(stdDeviation, input) {
-
-            this.callBase(Effect.NAME_GAUSSIAN_BLUR);
-
-            this.set('stdDeviation', Utils.getValue(stdDeviation, 1));
-
-            this.set('in', Utils.getValue(input, Effect.INPUT_SOURCE_GRAPHIC));
-
-        }
-
-    });
-
+    this.set('in', Utils.getValue(input, Effect.INPUT_SOURCE_GRAPHIC));
+  },
 });

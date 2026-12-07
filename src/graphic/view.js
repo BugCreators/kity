@@ -1,19 +1,14 @@
-define(function(require, exports, module) {
+import ShapeContainer from './shapecontainer.js';
+import ViewBox from './viewbox.js';
+import { createClass } from '../core/class.js';
+import Shape from './shape.js';
 
-    var ShapeContainer = require('./shapecontainer');
-    var ViewBox = require('./viewbox');
+export default createClass('View', {
+  mixins: [ShapeContainer, ViewBox],
 
-    return require('../core/class').createClass('View', {
-        mixins: [ShapeContainer, ViewBox],
+  base: Shape,
 
-        base: require('./view'),
-
-        constructor: function() {
-
-            this.callBase('view');
-
-        }
-
-    });
-
+  constructor: function () {
+    this.callBase('view');
+  },
 });

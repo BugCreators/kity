@@ -1,32 +1,31 @@
-define(function(require, exports, module) {
-    var ShapeContainer = require('./shapecontainer');
-    return require('../core/class').createClass('HyperLink', {
-        mixins: [ShapeContainer],
-        base: require('./shape'),
+import ShapeContainer from './shapecontainer.js';
+import { createClass } from '../core/class.js';
+import Shape from './shape.js';
 
-        constructor: function(url) {
-            this.callBase('a');
-            this.setHref(url);
-        },
+export default createClass('HyperLink', {
+  mixins: [ShapeContainer],
+  base: Shape,
 
-        setHref: function(href) {
-            this.node.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', href);
-            return this;
-        },
+  constructor: function (url) {
+    this.callBase('a');
+    this.setHref(url);
+  },
 
-        getHref: function() {
-            return this.node.getAttributeNS('xlink:href');
-        },
+  setHref: function (href) {
+    this.node.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', href);
+    return this;
+  },
 
-        setTarget: function(target) {
-            this.node.setAttribute('target', target);
-            return this;
-        },
+  getHref: function () {
+    return this.node.getAttributeNS('xlink:href');
+  },
 
-        getTarget: function() {
-            return this.node.getAttribute('target');
-        }
+  setTarget: function (target) {
+    this.node.setAttribute('target', target);
+    return this;
+  },
 
-    });
-
+  getTarget: function () {
+    return this.node.getAttribute('target');
+  },
 });

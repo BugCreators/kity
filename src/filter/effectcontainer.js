@@ -1,88 +1,62 @@
+import { createClass } from '../core/class.js';
+import Container from '../graphic/container.js';
 /*
  * Effect所用的container
  */
 
-define(function(require) {
+export default createClass('EffectContainer', {
+  base: Container,
 
-    return require('../core/class').createClass('EffectContainer', {
+  addEffect: function (_point, _pos) {
+    return this.addItem.apply(this, arguments);
+  },
 
-        base: require('../graphic/container'),
+  prependEffect: function () {
+    return this.prependItem.apply(this, arguments);
+  },
 
-        addEffect: function(point, pos) {
+  appendEffect: function () {
+    return this.appendItem.apply(this, arguments);
+  },
 
-            return this.addItem.apply(this, arguments);
+  removeEffect: function (_pos) {
+    return this.removeItem.apply(this, arguments);
+  },
 
-        },
+  addEffects: function () {
+    return this.addItems.apply(this, arguments);
+  },
 
-        prependEffect: function() {
+  setEffects: function () {
+    return this.setItems.apply(this, arguments);
+  },
 
-            return this.prependItem.apply(this, arguments);
+  getEffect: function () {
+    return this.getItem.apply(this, arguments);
+  },
 
-        },
+  getEffects: function () {
+    return this.getItems.apply(this, arguments);
+  },
 
-        appendEffect: function() {
+  getFirstEffect: function () {
+    return this.getFirstItem.apply(this, arguments);
+  },
 
-            return this.appendItem.apply(this, arguments);
+  getLastEffect: function () {
+    return this.getLastItem.apply(this, arguments);
+  },
 
-        },
+  handleAdd: function (effectItem, pos) {
+    var count = this.getEffects().length,
+      nextEffectItem = this.getItem(pos + 1);
 
-        removeEffect: function(pos) {
+    // 最后一个节点， 直接追加
+    if (count === pos + 1) {
+      this.node.appendChild(effectItem.getNode());
+      return;
+    }
 
-            return this.removeItem.apply(this, arguments);
-
-        },
-
-        addEffects: function() {
-
-            return this.addItems.apply(this, arguments);
-
-        },
-
-        setEffects: function() {
-
-            return this.setItems.apply(this, arguments);
-
-        },
-
-        getEffect: function() {
-
-            return this.getItem.apply(this, arguments);
-
-        },
-
-        getEffects: function() {
-
-            return this.getItems.apply(this, arguments);
-
-        },
-
-        getFirstEffect: function() {
-
-            return this.getFirstItem.apply(this, arguments);
-
-        },
-
-        getLastEffect: function() {
-
-            return this.getLastItem.apply(this, arguments);
-
-        },
-
-        handleAdd: function(effectItem, pos) {
-
-            var count = this.getEffects().length,
-                nextEffectItem = this.getItem(pos + 1);
-
-            // 最后一个节点， 直接追加
-            if (count === pos + 1) {
-                this.node.appendChild(effectItem.getNode());
-                return;
-            }
-
-            this.node.insertBefore(effectItem.getNode(), nextEffectItem.getNode());
-
-        }
-
-    });
-
+    this.node.insertBefore(effectItem.getNode(), nextEffectItem.getNode());
+  },
 });

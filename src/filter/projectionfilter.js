@@ -1,124 +1,104 @@
+import GaussianblurEffect from './effect/gaussianblureffect.js';
+import Effect from './effect/effect.js';
+import ColorMatrixEffect from './effect/colormatrixeffect.js';
+import Color from '../graphic/color.js';
+import Utils from '../core/utils.js';
+import CompositeEffect from './effect/compositeeffect.js';
+import OffsetEffect from './effect/offseteffect.js';
+import { createClass } from '../core/class.js';
+import Filter from './filter.js';
 /*
  * 投影滤镜
  */
 
-define(function(require, exports, module) {
+export default createClass('ProjectionFilter', {
+  base: Filter,
 
-    var GaussianblurEffect = require('./effect/gaussianblureffect'),
-        Effect = require('./effect/effect'),
-        ColorMatrixEffect = require('./effect/colormatrixeffect'),
-        Color = require('../graphic/color'),
-        Utils = require('../core/utils'),
-        CompositeEffect = require('./effect/compositeeffect'),
-        OffsetEffect = require('./effect/offseteffect');
+  constructor: function (stdDeviation, dx, dy) {
+    this.callBase();
 
-    return require('../core/class').createClass('ProjectionFilter', {
+    this.gaussianblurEffect = new GaussianblurEffect(stdDeviation, Effect.INPUT_SOURCE_ALPHA);
+    this.gaussianblurEffect.set('result', 'gaussianblur');
+    this.addEffect(this.gaussianblurEffect);
 
-        base: require('./filter'),
+    this.offsetEffect = new OffsetEffect(dx, dy, this.gaussianblurEffect);
+    this.offsetEffect.set('result', 'offsetBlur');
+    this.addEffect(this.offsetEffect);
 
-        constructor: function(stdDeviation, dx, dy) {
+    this.colorMatrixEffect = new ColorMatrixEffect(
+      ColorMatrixEffect.TYPE_MATRIX,
+      this.offsetEffect,
+    );
+    this.colorMatrixEffect.set('values', ColorMatrixEffect.MATRIX_ORIGINAL);
+    this.colorMatrixEffect.set('result', 'colorOffsetBlur');
+    this.addEffect(this.colorMatrixEffect);
 
-            this.callBase();
+    this.compositeEffect = new CompositeEffect(
+      CompositeEffect.OPERATOR_OVER,
+      Effect.INPUT_SOURCE_GRAPHIC,
+      this.colorMatrixEffect,
+    );
+    this.addEffect(this.compositeEffect);
+  },
 
-            this.gaussianblurEffect = new GaussianblurEffect(stdDeviation, Effect.INPUT_SOURCE_ALPHA);
-            this.gaussianblurEffect.set('result', 'gaussianblur');
-            this.addEffect(this.gaussianblurEffect);
+  // 设置投影颜色
+  setColor: function (color) {
+    var matrix = null,
+      colorValue = [];
 
-            this.offsetEffect = new OffsetEffect(dx, dy, this.gaussianblurEffect);
-            this.offsetEffect.set('result', 'offsetBlur');
-            this.addEffect(this.offsetEffect);
+    if (Utils.isString(color)) {
+      color = Color.parse(color);
+    }
 
-            this.colorMatrixEffect = new ColorMatrixEffect(ColorMatrixEffect.TYPE_MATRIX, this.offsetEffect);
-            this.colorMatrixEffect.set('values', ColorMatrixEffect.MATRIX_ORIGINAL);
-            this.colorMatrixEffect.set('result', 'colorOffsetBlur');
-            this.addEffect(this.colorMatrixEffect);
+    if (!color) {
+      return this;
+    }
 
-            this.compositeEffect = new CompositeEffect(
-                CompositeEffect.OPERATOR_OVER,
-                Effect.INPUT_SOURCE_GRAPHIC,
-                this.colorMatrixEffect);
-            this.addEffect(this.compositeEffect);
+    matrix = ColorMatrixEffect.MATRIX_EMPTY.split(' ');
 
-        },
+    colorValue.push(color.get('r'));
+    colorValue.push(color.get('g'));
+    colorValue.push(color.get('b'));
 
-        // 设置投影颜色
-        setColor: function(color) {
+    // rgb 分量更改
+    for (var i = 0, len = colorValue.length; i < len; i++) {
+      matrix[i * 5 + 3] = colorValue[i] / 255;
+    }
 
-            var matrix = null,
-                originMatrix = null,
-                colorValue = [];
+    // alpha 分量更改
+    matrix[18] = color.get('a');
 
-            if (Utils.isString(color)) {
+    this.colorMatrixEffect.set('values', matrix.join(' '));
 
-                color = Color.parse(color);
+    return this;
+  },
 
-            }
+  // 设置投影透明度
+  setOpacity: function (opacity) {
+    var matrix = this.colorMatrixEffect.get('values').split(' ');
 
-            if (!color) {
-                return this;
-            }
+    matrix[18] = opacity;
 
-            matrix = ColorMatrixEffect.MATRIX_EMPTY.split(' ');
+    this.colorMatrixEffect.set('values', matrix.join(' '));
 
-            colorValue.push(color.get('r'));
-            colorValue.push(color.get('g'));
-            colorValue.push(color.get('b'));
+    return this;
+  },
 
-            // rgb 分量更改
-            for (var i = 0, len = colorValue.length; i < len; i++) {
+  // 设置阴影偏移量
+  setOffset: function (dx, dy) {
+    this.setOffsetX(dx);
+    this.setOffsetY(dy);
+  },
 
-                matrix[i * 5 + 3] = colorValue[i] / 255;
+  setOffsetX: function (dx) {
+    this.offsetEffect.set('dx', dx);
+  },
 
-            }
+  setOffsetY: function (dy) {
+    this.offsetEffect.set('dy', dy);
+  },
 
-            // alpha 分量更改
-            matrix[18] = color.get('a');
-
-            this.colorMatrixEffect.set('values', matrix.join(' '));
-
-            return this;
-
-        },
-
-        // 设置投影透明度
-        setOpacity: function(opacity) {
-
-            var matrix = this.colorMatrixEffect.get('values').split(' ');
-
-            matrix[18] = opacity;
-
-            this.colorMatrixEffect.set('values', matrix.join(' '));
-
-            return this;
-
-        },
-
-        // 设置阴影偏移量
-        setOffset: function(dx, dy) {
-
-            this.setOffsetX(dx);
-            this.setOffsetY(dy);
-
-        },
-
-        setOffsetX: function(dx) {
-
-            this.offsetEffect.set('dx', dx);
-
-        },
-
-        setOffsetY: function(dy) {
-
-            this.offsetEffect.set('dy', dy);
-
-        },
-
-        setDeviation: function(deviation) {
-
-            this.gaussianblurEffect.set('stdDeviation', deviation);
-
-        }
-
-    });
-
+  setDeviation: function (deviation) {
+    this.gaussianblurEffect.set('stdDeviation', deviation);
+  },
 });

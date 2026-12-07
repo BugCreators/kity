@@ -1,0 +1,5 @@
+/dist/
+/node_modules/
+/legacy/
+/doc/
+package-lock.json

@@ -1,40 +1,64 @@
 {
-    "name": "kity",
-    "title": "kity",
-    "description": "Kity Graphic Library",
-    "version": "2.0.4",
-    "homepage": "https://github.com/fex-team/kity",
-    "author": {
-        "name": "Baidu FEX",
-        "url": "https://github.com/fex-team/kity"
-    },
-    "repository": {
-        "type": "git",
-        "url": "https://github.com/fex-team/kity.git"
-    },
-    "keywords": [
-        "kity",
-        "svg",
-        "graphic",
-        "javascript",
-        "library"
-    ],
-    "bugs": {
-        "url": "https://github.com/fex-team/kity/issues"
-    },
-    "licenses": [{
-        "type": "BSD",
-        "url": "https://github.com/fex-team/kity/blob/dev/LICENSE"
-    }],
-    "dependencies": {},
-    "devDependencies": {
-        "grunt": "~0.4.2",
-        "grunt-module-dependence": "~0.2.0",
-        "grunt-contrib-concat": "~0.3.0",
-        "grunt-contrib-uglify": "~0.2.6",
-        "grunt-contrib-clean": "~0.5.0",
-        "grunt-contrib-jasmine": "~0.5.3",
-        "grunt-contrib-connect": "~0.4.0"
-    },
-    "main": "dist/kity.js"
+  "name": "kity",
+  "title": "kity",
+  "description": "Kity Graphic Library",
+  "version": "2.0.4",
+  "homepage": "https://github.com/BugCreators/kity",
+  "author": {
+    "name": "Baidu FEX",
+    "url": "https://github.com/fex-team/kity"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/BugCreators/kity.git"
+  },
+  "keywords": [
+    "kity",
+    "svg",
+    "graphic",
+    "javascript",
+    "library"
+  ],
+  "bugs": {
+    "url": "https://github.com/BugCreators/kity/issues"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "oxlint": "^1.96.0",
+    "playwright": "^1.65.2",
+    "prettier": "^3.10.1",
+    "stylelint": "^17.16.0",
+    "stylelint-config-standard": "^40.0.0",
+    "vite": "^8.4.1"
+  },
+  "main": "./dist/kity.esm.js",
+  "type": "module",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "lint": "npm run lint:js && npm run lint:css",
+    "lint:js": "oxlint src test scripts vite.config.js",
+    "lint:css": "stylelint \"assets/styles/**/*.css\"",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "node --test test/*.test.js",
+    "build": "vite build && vite build --mode library",
+    "preview": "vite preview",
+    "test:browser": "node scripts/check-browser.mjs",
+    "test:editor": "node scripts/check-editor.mjs",
+    "test:integration": "node scripts/check-integration.mjs"
+  },
+  "module": "./dist/kity.esm.js",
+  "exports": {
+    ".": {
+      "import": "./dist/kity.esm.js"
+    }
+  },
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "license": "BSD-3-Clause"
 }

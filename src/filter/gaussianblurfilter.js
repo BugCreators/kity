@@ -1,23 +1,16 @@
+import GaussianblurEffect from './effect/gaussianblureffect.js';
+import { createClass } from '../core/class.js';
+import Filter from './filter.js';
 /*
  * 高斯模糊滤镜
  */
 
-define(function(require, exports, module) {
+export default createClass('GaussianblurFilter', {
+  base: Filter,
 
-    var GaussianblurEffect = require('./effect/gaussianblureffect');
+  constructor: function (stdDeviation) {
+    this.callBase();
 
-    return require('../core/class').createClass('GaussianblurFilter', {
-
-        base: require('./filter'),
-
-        constructor: function(stdDeviation) {
-
-            this.callBase();
-
-            this.addEffect(new GaussianblurEffect(stdDeviation));
-
-        }
-
-    });
-
+    this.addEffect(new GaussianblurEffect(stdDeviation));
+  },
 });

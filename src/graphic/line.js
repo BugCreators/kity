@@ -1,72 +1,60 @@
-define(function(require, exports, module) {
+import { createClass } from '../core/class.js';
+import Path from './path.js';
 
-    return require('../core/class').createClass('Line', {
+export default createClass('Line', {
+  base: Path,
 
-        base: require('./path'),
+  constructor: function (x1, y1, x2, y2) {
+    this.callBase();
 
-        constructor: function(x1, y1, x2, y2) {
-            this.callBase();
+    this.point1 = {
+      x: x1 || 0,
+      y: y1 || 0,
+    };
 
-            this.point1 = {
-                x: x1 || 0,
-                y: y1 || 0
-            };
+    this.point2 = {
+      x: x2 || 0,
+      y: y2 || 0,
+    };
 
-            this.point2 = {
-                x: x2 || 0,
-                y: y2 || 0
-            };
+    this.update();
+  },
 
-            this.update();
-        },
+  setPoint1: function (x, y) {
+    this.point1.x = x;
+    this.point1.y = y;
 
-        setPoint1: function(x, y) {
+    return this.update();
+  },
 
-            this.point1.x = x;
-            this.point1.y = y;
+  setPoint2: function (x, y) {
+    this.point2.x = x;
+    this.point2.y = y;
 
-            return this.update();
+    return this.update();
+  },
 
-        },
+  getPoint1: function () {
+    return {
+      x: this.point1.x,
+      y: this.point1.y,
+    };
+  },
 
-        setPoint2: function(x, y) {
+  getPoint2: function () {
+    return {
+      x: this.point2.x,
+      y: this.point2.y,
+    };
+  },
 
-            this.point2.x = x;
-            this.point2.y = y;
+  update: function () {
+    var drawer = this.getDrawer();
 
-            return this.update();
+    drawer.clear();
+    drawer.moveTo(this.point1.x, this.point1.y);
+    drawer.lineTo(this.point2.x, this.point2.y);
 
-        },
-
-        getPoint1: function() {
-
-            return {
-                x: this.point1.x,
-                y: this.point1.y
-            };
-
-        },
-
-        getPoint2: function() {
-
-            return {
-                x: this.point2.x,
-                y: this.point2.y
-            };
-
-        },
-
-        update: function() {
-
-            var drawer = this.getDrawer();
-
-            drawer.clear();
-            drawer.moveTo(this.point1.x, this.point1.y);
-            drawer.lineTo(this.point2.x, this.point2.y);
-
-            return this;
-
-        }
-
-    });
+    return this;
+  },
 });

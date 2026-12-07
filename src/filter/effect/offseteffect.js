@@ -1,27 +1,19 @@
+import Effect from './effect.js';
+import Utils from '../../core/utils.js';
+import { createClass } from '../../core/class.js';
 /**
  * 偏移效果封装
  */
 
-define(function(require, exports, module) {
+export default createClass('OffsetEffect', {
+  base: Effect,
 
-    var Effect = require('./effect'),
-        Utils = require('../../core/utils');
+  constructor: function (dx, dy, input) {
+    this.callBase(Effect.NAME_OFFSET);
 
-    return require('../../core/class').createClass('OffsetEffect', {
+    this.set('dx', Utils.getValue(dx, 0));
+    this.set('dy', Utils.getValue(dy, 0));
 
-        base: Effect,
-
-        constructor: function(dx, dy, input) {
-
-            this.callBase(Effect.NAME_OFFSET);
-
-            this.set('dx', Utils.getValue(dx, 0));
-            this.set('dy', Utils.getValue(dy, 0));
-
-            this.set('in', Utils.getValue(input, Effect.INPUT_SOURCE_GRAPHIC));
-
-        }
-
-    });
-
+    this.set('in', Utils.getValue(input, Effect.INPUT_SOURCE_GRAPHIC));
+  },
 });

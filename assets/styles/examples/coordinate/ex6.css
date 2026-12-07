@@ -1,0 +1,22 @@
+body,
+div,
+html {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+fieldset {
+  width: 80%;
+  margin: 1%;
+  float: left;
+}
+
+label {
+  display: inline-block;
+  width: 80px;
+}
+
+input {
+  width: 400px;
+}
