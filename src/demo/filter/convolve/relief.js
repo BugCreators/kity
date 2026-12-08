@@ -1,10 +1,11 @@
 import kity from '../../../index.js';
+import filterImage from '../../../../assets/images/filter-example.jpg';
 
 window.onload = function () {
   const paper = new kity.Paper('container'),
     effect = new kity.ConvolveMatrixEffect(),
     filter = new kity.Filter(),
-    image = new kity.Image('../1.jpg', 300, 500, 50, 50);
+    image = new kity.Image(filterImage, 300, 500, 50, 50);
 
   // 浮雕效果
   effect.set('kernelMatrix', '-6 -3 0 -3 -1 3 0 3 6');

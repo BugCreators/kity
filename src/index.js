@@ -1,8 +1,5 @@
 import kity from './kity.js';
 
-// Preserve the browser API consumed by renderers and existing editor extensions.
-if (typeof window !== 'undefined') window.kity = kity;
-
 export default kity;
 export const Utils = kity.Utils;
 export const {

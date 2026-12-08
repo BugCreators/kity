@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
-import { readFile, readdir } from 'node:fs/promises';
+import { readdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import process from 'node:process';
 import { build } from 'vite';
+import { pathToFileURL } from 'node:url';
 import { launch, serve } from './browser-helpers.mjs';
 
 async function pages(directory) {
@@ -16,7 +17,7 @@ async function pages(directory) {
   ).flat();
 }
 
-const body = await readFile(resolve('dist/kitygraph.all.min.js'), 'utf8');
+const kityEntry = resolve('dist/kity.esm.js');
 const browser = await launch();
 try {
   for (const [name, root] of [
@@ -28,9 +29,15 @@ try {
         ? (await pages(root + '/examples')).map((path) => path.slice(root.length + 1))
         : ['index.html', 'examples.html', 'char.html'];
     const output = resolve('.build_tmp', name);
+    const { default: vendorAssets } = await import(
+      pathToFileURL(resolve(root, 'scripts/vendor-assets.mjs'))
+    );
     await build({
       root,
       configFile: false,
+      publicDir: false,
+      plugins: [vendorAssets()],
+      resolve: { alias: { kity: kityEntry } },
       base: './',
       logLevel: 'error',
       build: {
@@ -48,9 +55,9 @@ try {
         const page = await browser.newPage();
         const errors = [];
         page.on('pageerror', (error) => errors.push(error.message));
-        await page.route('**/lib/kitygraph.all.js', (route) =>
-          route.fulfill({ contentType: 'text/javascript', body }),
-        );
+        page.on('response', (response) => {
+          if (response.status() >= 400) errors.push(response.url());
+        });
         await page.goto(origin + '/' + path);
         try {
           await page.waitForFunction(() => !!document.querySelector('#container svg text'), null, {

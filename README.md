@@ -21,25 +21,29 @@ npm run build
 
 ### ES Modules
 
-将 `dist/` 中的库文件部署到静态服务器，在页面中导入：
+在使用 Vite 等支持 npm 包解析的构建工具的项目中安装 Kity，并通过包名导入：
 
 ```html
 <div id="paper"></div>
-<script type="module">
-  import { Paper, Circle } from './dist/kity.esm.js';
+<script type="module" src="/src/main.js"></script>
+```
 
-  const paper = new Paper('paper').setWidth(400).setHeight(200);
-  paper.addShape(new Circle(40, 100, 100).fill('#3861bf'));
-</script>
+在应用入口（例如 `src/main.js`）中：
+
+```js
+import { Paper, Circle } from 'kity';
+
+const paper = new Paper('paper').setWidth(400).setHeight(200);
+paper.addShape(new Circle(40, 100, 100).fill('#3861bf'));
 ```
 
 也可通过默认导入访问完整 API：
 
 ```js
-import kity from './dist/kity.esm.js';
+import kity from 'kity';
 ```
 
-完整入口依赖浏览器 DOM。
+完整入口依赖浏览器 DOM。浏览器原生模块不会解析 npm 包名；直接使用 `<script type="module">` 时请通过构建工具使用 ES Module，或改用下方经典脚本。
 
 ### 浏览器脚本
 
@@ -47,12 +51,12 @@ import kity from './dist/kity.esm.js';
 <div id="paper"></div>
 <script src="./dist/kity.min.js"></script>
 <script>
-  const paper = new kity.Paper('paper').setWidth(400).setHeight(200);
-  paper.addShape(new kity.Circle(40, 100, 100).fill('#3861bf'));
+  const paper = new Kity.Paper('paper').setWidth(400).setHeight(200);
+  paper.addShape(new Kity.Circle(40, 100, 100).fill('#3861bf'));
 </script>
 ```
 
-两种接入方式均注册 `window.kity`。与公式库组合时，按 Kity → Render → Parser → Editor 的顺序加载。
+浏览器脚本产物由构建器生成 `Kity` 全局变量；ES Module 不会修改 `window`。与公式库组合时，按 Kity → Render → Parser → Editor 的顺序加载。
 
 ### 构建产物
 
@@ -75,7 +79,7 @@ npm run build
 npm run preview
 ```
 
-源码位于 `src/`，示例页面位于 `example/`，测试和验证脚本位于 `test/`、`scripts/`。`legacy/` 保存历史资料，不参与当前构建。
+源码位于 `src/`，示例页面位于 `example/`，测试和验证脚本位于 `test/`、`scripts/`。滤镜示例图片位于 `assets/images/`，由 Vite 解析并生成资源 URL；不再使用 `public/` 副本。`legacy/` 保存历史资料，不参与当前构建。
 
 ## 测试
 

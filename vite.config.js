@@ -23,6 +23,7 @@ function pages(directory) {
 
 export default defineConfig(({ mode }) => ({
   base: './',
+  publicDir: false,
   plugins: [
     {
       name: 'kity-license-notices',

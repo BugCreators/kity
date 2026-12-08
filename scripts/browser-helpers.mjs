@@ -50,7 +50,7 @@ export async function launch() {
 
 export async function snapshot(page) {
   return page.evaluate(() => {
-    const k = window.kity;
+    const k = document.testKity ?? window.kity;
     const host = document.createElement('div');
     document.body.appendChild(host);
     const paper = new k.Paper(host).setWidth(600).setHeight(400).setViewBox(0, 0, 600, 400);

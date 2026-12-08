@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import process from 'node:process';
+import { pathToFileURL } from 'node:url';
 import { build } from 'vite';
 import { launch, serve } from './browser-helpers.mjs';
 
@@ -9,19 +10,10 @@ const editorRoot = resolve(process.env.EDITOR_ROOT ?? '../kityformula-editor');
 // Serve production output so a Chrome 86 run does not depend on Vite's newer
 // development client. Keep generated fixtures in this repository.
 const editorOutput = resolve('.build_tmp/editor');
-await build({
-  root: editorRoot,
-  configFile: false,
-  logLevel: 'error',
-  build: {
-    target: 'chrome86',
-    cssTarget: 'chrome86',
-    outDir: editorOutput,
-    emptyOutDir: true,
-  },
-});
-const server = await serve(editorOutput);
-const origin = server.origin;
+const { default: vendorAssets } = await import(
+  pathToFileURL(resolve(editorRoot, 'scripts/vendor-assets.mjs'))
+);
+let server;
 const formulas = [
   'x^2+y_i',
   '\\frac{a}{b}+\\sqrt{x}',
@@ -49,8 +41,8 @@ let referenceInteractions;
 
 function apiSurface() {
   const surface = {};
-  for (const name of Object.keys(window.kity).sort()) {
-    const value = window.kity[name];
+  for (const name of Object.keys(document.testKity).sort()) {
+    const value = document.testKity[name];
     const members = {};
     if (typeof value === 'function' || (value && typeof value === 'object')) {
       for (const key of Object.keys(value).sort()) {
@@ -77,7 +69,7 @@ async function interactions(page) {
   const capture = async (label) => {
     results.push(
       await page.evaluate((label) => {
-        const editor = window.kfe;
+        const editor = document.getElementById('kfEditorContainer').editor;
         const formula = editor.execCommand('getPaper');
         const normalize = (text) => text.replace(/kity_[a-zA-Z]+_\d+/g, 'kity_ID');
         const cursor = editor.requestService('syntax.get.record.cursor');
@@ -94,7 +86,7 @@ async function interactions(page) {
     );
   };
   await page.evaluate(() => {
-    const editor = window.kfe;
+    const editor = document.getElementById('kfEditorContainer').editor;
     editor.execCommand('render', 'abc');
     editor.execCommand('focus');
     const root = editor.requestService('syntax.get.root.group.info');
@@ -125,7 +117,7 @@ async function interactions(page) {
   assert.equal(results.at(-1).source, 'q');
 
   await page.evaluate(() => {
-    const editor = window.kfe;
+    const editor = document.getElementById('kfEditorContainer').editor;
     editor.execCommand('render', 'abc');
     editor.requestService('render.set.canvas.zoom', 1.5);
   });
@@ -148,10 +140,12 @@ async function interactions(page) {
   await capture('mouse double click selection');
   await page.keyboard.insertText('z');
   await capture('mouse selection replacement');
-  await page.evaluate(() => window.kfe.requestService('render.set.canvas.zoom', 1));
+  await page.evaluate(() =>
+    document.getElementById('kfEditorContainer').editor.requestService('render.set.canvas.zoom', 1),
+  );
 
   await page.evaluate(() => {
-    const editor = window.kfe;
+    const editor = document.getElementById('kfEditorContainer').editor;
     editor.execCommand('render', '\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}');
     const cell = document.querySelector('[data-environment-cell]');
     editor.requestService('syntax.update.record.cursor', cell.id, 0);
@@ -160,26 +154,37 @@ async function interactions(page) {
   });
   await page.keyboard.press('Tab');
   await capture('matrix next cell');
-  assert.equal(await page.evaluate(() => window.kfe.execCommand('grid.edit', 'row.insert')), true);
+  assert.equal(
+    await page.evaluate(() =>
+      document.getElementById('kfEditorContainer').editor.execCommand('grid.edit', 'row.insert'),
+    ),
+    true,
+  );
   await capture('matrix insert row');
   assert.equal(
-    await page.evaluate(() => window.kfe.execCommand('grid.edit', 'column.insert')),
+    await page.evaluate(() =>
+      document.getElementById('kfEditorContainer').editor.execCommand('grid.edit', 'column.insert'),
+    ),
     true,
   );
   await capture('matrix insert column');
 
   await page.evaluate(() => {
-    window.kfe.execCommand('render', '\\frac{a}{b}+\\sqrt{x}');
-    window.kfe.execCommand('focus');
+    document
+      .getElementById('kfEditorContainer')
+      .editor.execCommand('render', '\\frac{a}{b}+\\sqrt{x}');
+    document.getElementById('kfEditorContainer').editor.execCommand('focus');
   });
   const image = await page.evaluate(
     () =>
       new Promise((done, reject) => {
         const timeout = setTimeout(() => reject(new Error('PNG export timed out')), 10000);
-        window.kfe.execCommand('get.image.data', (result) => {
-          clearTimeout(timeout);
-          done(result.img);
-        });
+        document
+          .getElementById('kfEditorContainer')
+          .editor.execCommand('get.image.data', (result) => {
+            clearTimeout(timeout);
+            done(result.img);
+          });
       }),
   );
   assert.match(image, /^data:image\/png;base64,/);
@@ -198,36 +203,57 @@ try {
     'kitygraph.all.js',
     'kitygraph.all.min.js',
   ]) {
+    const kityFile =
+      filename === 'reference'
+        ? resolve(editorRoot, 'vendor/kity/kity.esm.js')
+        : resolve('dist', filename);
+    const code = await readFile(kityFile, 'utf8');
+    await build({
+      root: editorRoot,
+      configFile: false,
+      publicDir: false,
+      logLevel: 'error',
+      resolve: { alias: { kity: 'selected-kity' } },
+      plugins: [
+        vendorAssets(),
+        {
+          name: 'selected-kity',
+          resolveId(id) {
+            if (id === 'selected-kity') return '\0selected-kity';
+          },
+          load(id) {
+            if (id === '\0selected-kity') {
+              return kityFile.endsWith('.esm.js') ? code : code + '\nexport default Kity.default;';
+            }
+          },
+          transform(source, id) {
+            if (id.replaceAll('\\', '/').endsWith('/src/demo/main.js')) {
+              return "import kity from 'kity'; document.testKity = kity;\n" + source;
+            }
+          },
+        },
+      ],
+      build: { target: 'chrome86', cssTarget: 'chrome86', outDir: editorOutput, emptyOutDir: true },
+    });
+    server ??= await serve(editorOutput);
+    const origin = server.origin;
     const page = await browser.newPage();
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    if (filename !== 'reference') {
-      const body = await readFile(resolve('dist', filename), 'utf8');
-      await page.route('**/lib/kitygraph.all.js', async (route) => {
-        // The editor's classic script loads synchronously before its renderer.
-        // ESM is imported through a blocking module bootstrap before navigation resumes.
-        if (filename.endsWith('.esm.js')) {
-          await page.evaluate(async (code) => {
-            const blob = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
-            try {
-              await import(blob);
-            } finally {
-              URL.revokeObjectURL(blob);
-            }
-          }, body);
-          await route.fulfill({ contentType: 'text/javascript', body: '' });
-        } else await route.fulfill({ contentType: 'text/javascript', body });
-      });
-    }
+    page.on('response', (response) => {
+      if (response.status() >= 400) errors.push(response.url());
+    });
     await page.goto(origin);
-    await page.waitForFunction(() => window.kfe?.isReady());
+    await page.waitForFunction(() =>
+      document.getElementById('kfEditorContainer').editor?.isReady(),
+    );
     await page.evaluate(() => document.fonts.ready);
     const api = await page.evaluate(apiSurface);
     if (filename === 'reference') referenceAPI = api;
     else assert.deepEqual(api, referenceAPI, filename + ': editor Kity API surface');
     for (const [index, latex] of formulas.entries()) {
       const result = await page.evaluate((latex) => {
-        const editor = window.kfe;
+        const editor = document.getElementById('kfEditorContainer').editor;
         editor.execCommand('render', latex);
         const group = editor.execCommand('getPaper').container;
         const box = group.getRenderBox();
@@ -242,11 +268,16 @@ try {
       else assert.deepEqual(result, baseline[index], filename + ': editor layout/source ' + latex);
     }
     await page.evaluate(() => {
-      window.kfe.execCommand('render', '\\placeholder');
-      window.kfe.execCommand('focus');
+      document.getElementById('kfEditorContainer').editor.execCommand('render', '\\placeholder');
+      document.getElementById('kfEditorContainer').editor.execCommand('focus');
     });
     await page.keyboard.insertText('x');
-    assert.equal(await page.evaluate(() => window.kfe.execCommand('get.source')), 'x');
+    assert.equal(
+      await page.evaluate(() =>
+        document.getElementById('kfEditorContainer').editor.execCommand('get.source'),
+      ),
+      'x',
+    );
     const actualInteractions = await interactions(page);
     if (filename === 'reference') referenceInteractions = actualInteractions;
     else
@@ -266,5 +297,5 @@ try {
   }
 } finally {
   await browser?.close();
-  await server.close();
+  await server?.close();
 }

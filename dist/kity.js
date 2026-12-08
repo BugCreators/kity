@@ -5058,7 +5058,6 @@ var Kity = (function(exports) {
 		OffsetEffect: offseteffect_default
 	};
 	// src/index.js
-	if (typeof window !== "undefined") window.kity = kity;
 	var src_default = kity;
 	var Utils = kity.Utils;
 	var { createClass, extendClass, Browser, Box, Bezier, BezierPoint, Circle, Clip, Color, Container, Curve, Ellipse, Group, Gradient, HyperLink, Image, Line, LinearGradient, Mask, Matrix, Marker, Palette, Paper, Path, Pattern, Pen, Point, PointContainer, Polygon, Polyline, Pie, RadialGradient, Resource, Rect, RegularPolygon, Ring, Shape, ShapePoint, ShapeContainer, Sweep, Star, Text, TextSpan, Use, Vector, g, Animator, Easing, OpacityAnimator, RotateAnimator, ScaleAnimator, Timeline, TranslateAnimator, PathAnimator, MotionAnimator, requestFrame, releaseFrame, Filter, GaussianblurFilter, ProjectionFilter, ColorMatrixEffect, CompositeEffect, ConvolveMatrixEffect, Effect, GaussianblurEffect, OffsetEffect, version } = kity;

@@ -77,12 +77,20 @@ try {
           keys: Object.keys(api)
             .filter((key) => key !== 'default')
             .sort(),
-          same: api.default === window.kity && api.Paper === window.kity.Paper,
+          same: api.Paper === api.default.Paper,
+          clean: window.kity === undefined && window.Kity === undefined,
+          stored: !!(document.testKity = api.default),
         };
       }, url);
       assert.deepEqual(exported.keys, fixture.api);
       assert.equal(exported.same, true);
-    } else await page.addScriptTag({ url });
+      assert.equal(exported.clean, true);
+    } else {
+      await page.addScriptTag({ url });
+      await page.evaluate(() => {
+        document.testKity = window.Kity.default;
+      });
+    }
     const actual = await snapshot(page);
     assert.equal(
       await page.evaluate(() => window.CustomEvent === window.originalCustomEvent),
@@ -91,7 +99,7 @@ try {
     );
     assert.deepEqual(actual, reference, filename + ': original API/SVG/geometry');
     const overloads = await page.evaluate(() => {
-      const shape = new window.kity.Rect(10, 10);
+      const shape = new document.testKity.Rect(10, 10);
       const states = [];
       for (const setter of ['setTranslate', 'setRotate', 'setScale']) {
         const key = setter.slice(3).toLowerCase();
@@ -104,7 +112,7 @@ try {
         shape[setter](2, 3, 4);
         states.push(shape.transform[key]);
       }
-      const path = new window.kity.Path();
+      const path = new document.testKity.Path();
       path
         .getDrawer()
         .moveTo(10, 20)
@@ -123,7 +131,7 @@ try {
     const frame = await page.evaluate(
       () =>
         new Promise((done) => {
-          const kity = window.kity;
+          const kity = document.testKity;
           let canceled = false;
           const skipped = kity.requestFrame(() => {
             canceled = true;
@@ -138,7 +146,7 @@ try {
     assert.equal(frame.index, 0);
     assert.ok(frame.elapsed >= 0);
     const events = await page.evaluate(async () => {
-      const kity = window.kity;
+      const kity = document.testKity;
       const shape = new kity.Rect(10, 10);
       const paper = new kity.Paper(document.body);
       paper.addShape(shape);
@@ -163,8 +171,8 @@ try {
     });
     assert.deepEqual(events, { clicks: 2, once: 1, value: 10, status: 'finished' });
     const rotation = await page.evaluate(async () => {
-      const shape = new window.kity.Rect(10, 10);
-      new window.kity.Paper(document.body).addShape(shape);
+      const shape = new document.testKity.Rect(10, 10);
+      new document.testKity.Paper(document.body).addShape(shape);
       await new Promise((done) => shape.fxRotate(90, 25, 'linear', 0, done));
       const point = shape.transform.matrix.transformPoint(1, 0);
       return { x: point.x, y: point.y };
