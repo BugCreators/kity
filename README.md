@@ -43,6 +43,17 @@ paper.addShape(new Circle(40, 100, 100).fill('#3861bf'));
 import kity from 'kity';
 ```
 
+### 公式精简入口
+
+公式渲染器可以使用只包含公式所需图形基础类的入口：
+
+```js
+import kity from 'kity/formula';
+const paper = new kity.Paper('paper');
+```
+
+该入口保留 `Circle`、`Group`、`Matrix`、`Paper`、`Path`、`Rect`、`Shape`、`Text`、`Use`、`Utils` 以及类创建方法，不包含动画、滤镜和其他图形扩展。浏览器脚本对应 `dist/kity.formula.js` 和 `dist/kity.formula.min.js`，全局对象为 `KityFormula`。
+
 完整入口依赖浏览器 DOM。浏览器原生模块不会解析 npm 包名；直接使用 `<script type="module">` 时请通过构建工具使用 ES Module，或改用下方经典脚本。
 
 ### 浏览器脚本
@@ -65,6 +76,8 @@ import kity from 'kity';
 | `dist/kity.esm.js`                                   | ES Modules，默认与具名导出   |
 | `dist/kity.js`、`dist/kity.min.js`                   | 浏览器脚本，未压缩与压缩版本 |
 | `dist/kitygraph.all.js`、`dist/kitygraph.all.min.js` | 供公式库使用的兼容文件名     |
+| `dist/kity.formula.esm.js`                           | 公式精简 ES Module 入口      |
+| `dist/kity.formula.js`、`dist/kity.formula.min.js`   | 公式精简浏览器脚本           |
 
 ## 开发
 

@@ -44,7 +44,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "node --test test/*.test.js",
-    "build": "vite build && vite build --mode library && npm run test:compat",
+    "build": "vite build && vite build --mode library && npm run build:formula && npm run test:compat",
+    "build:formula": "vite build --mode formula",
     "preview": "vite preview",
     "test:browser": "node scripts/check-browser.mjs",
     "test:editor": "node scripts/check-editor.mjs",
@@ -55,6 +56,9 @@
   "exports": {
     ".": {
       "import": "./dist/kity.esm.js"
+    },
+    "./formula": {
+      "import": "./dist/kity.formula.esm.js"
     }
   },
   "files": [

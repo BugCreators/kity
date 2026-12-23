@@ -43,24 +43,36 @@ export default defineConfig(({ mode }) => ({
   build: {
     target: 'chrome86',
     cssTarget: 'chrome86',
-    ...(mode === 'library'
+    ...(mode === 'library' || mode === 'formula'
       ? {
           copyPublicDir: false,
           emptyOutDir: false,
-          lib: { entry: 'src/index.js' },
+          lib: { entry: mode === 'formula' ? 'src/formula.js' : 'src/index.js' },
           rolldownOptions: {
-            output: [
-              { format: 'es', entryFileNames: 'kity.esm.js' },
-              { format: 'iife', name: 'Kity', entryFileNames: 'kity.min.js' },
-              { format: 'iife', name: 'Kity', entryFileNames: 'kity.js', minify: 'dce-only' },
-              { format: 'iife', name: 'Kity', entryFileNames: 'kitygraph.all.min.js' },
-              {
-                format: 'iife',
-                name: 'Kity',
-                entryFileNames: 'kitygraph.all.js',
-                minify: 'dce-only',
-              },
-            ].map((output) => ({ ...output, exports: 'named' })),
+            output: (mode === 'formula'
+              ? [
+                  { format: 'es', entryFileNames: 'kity.formula.esm.js' },
+                  { format: 'iife', name: 'KityFormula', entryFileNames: 'kity.formula.min.js' },
+                  {
+                    format: 'iife',
+                    name: 'KityFormula',
+                    entryFileNames: 'kity.formula.js',
+                    minify: 'dce-only',
+                  },
+                ]
+              : [
+                  { format: 'es', entryFileNames: 'kity.esm.js' },
+                  { format: 'iife', name: 'Kity', entryFileNames: 'kity.min.js' },
+                  { format: 'iife', name: 'Kity', entryFileNames: 'kity.js', minify: 'dce-only' },
+                  { format: 'iife', name: 'Kity', entryFileNames: 'kitygraph.all.min.js' },
+                  {
+                    format: 'iife',
+                    name: 'Kity',
+                    entryFileNames: 'kitygraph.all.js',
+                    minify: 'dce-only',
+                  },
+                ]
+            ).map((output) => ({ ...output, exports: 'named' })),
           },
         }
       : { rolldownOptions: { input: ['index.html', ...pages('example')] } }),
